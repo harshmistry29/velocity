@@ -3,10 +3,12 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
+  Clock,
   Download,
   Loader2,
   Star,
   Upload,
+  Wrench,
   X,
 } from 'lucide-react';
 import { HomeWorkbench } from './components/OverviewDirectory';
@@ -35,6 +37,11 @@ function VelocityShell() {
   const [backupMsg, setBackupMsg] = useState('');
   const [favorites, setFavorites] = useState<string[]>(() => readLocal('velocity_favs', []));
   const [recent, setRecent] = useState<string[]>(() => readLocal('velocity_recent', []));
+  const [previewComingSoon, setPreviewComingSoon] = useState(false);
+
+  useEffect(() => {
+    setPreviewComingSoon(false);
+  }, [activeToolId]);
 
   useEffect(() => {
     document.body.className = `theme-${theme} antialiased`;
@@ -166,9 +173,14 @@ function VelocityShell() {
                           ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
                           : { backgroundColor: 'var(--bg-card)' }
                       }
-                      className="v-btn shrink-0 px-2.5 py-1 text-[11.5px] font-bold"
+                      className="v-btn shrink-0 px-2.5 py-1 text-[11.5px] font-bold inline-flex items-center gap-1"
                     >
-                      {sib.name}
+                      <span>{sib.name}</span>
+                      {sib.comingSoon && (
+                        <span className="rounded bg-amber-500/20 px-1 py-0.5 font-mono text-[8.5px] font-black uppercase text-amber-600 dark:text-amber-300">
+                          Soon
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -192,6 +204,11 @@ function VelocityShell() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h1 className="text-xl font-black tracking-tight">{activeTool.name}</h1>
+                    {activeTool.comingSoon && (
+                      <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-black uppercase text-amber-600 dark:text-amber-400">
+                        Coming Soon
+                      </span>
+                    )}
                     <button
                       onClick={(e) => toggleFavorite(e, activeTool.id)}
                       title="Pin to Quick Dock"
@@ -228,16 +245,48 @@ function VelocityShell() {
               )}
             </div>
 
-            <Suspense
-              fallback={
-                <div style={{ color: 'var(--text-muted)' }} className="flex items-center justify-center gap-2 py-20 text-xs font-bold">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Loading {activeTool.name}...
+            {activeTool.comingSoon && !previewComingSoon ? (
+              <div className="v-card p-6 sm:p-8 text-center space-y-4">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  <Clock className="h-6 w-6" />
                 </div>
-              }
-            >
-              <ActiveToolkit toolId={activeTool.id} />
-            </Suspense>
+                <div className="space-y-1.5 max-w-lg mx-auto">
+                  <h2 className="text-lg font-black">{activeTool.name} is Coming Soon</h2>
+                  <p style={{ color: 'var(--text-muted)' }} className="text-xs leading-relaxed">
+                    {activeTool.comingSoonNote ||
+                      'This tool is queued in our section-by-section quality upgrade roadmap.'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={goHome}
+                    className="v-btn-accent inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> Browse Live Tools
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewComingSoon(true)}
+                    style={{ backgroundColor: 'var(--bg-muted)' }}
+                    className="v-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold"
+                  >
+                    <Wrench className="h-3.5 w-3.5" /> Preview Early Prototype
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <Suspense
+                fallback={
+                  <div style={{ color: 'var(--text-muted)' }} className="flex items-center justify-center gap-2 py-20 text-xs font-bold">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Loading {activeTool.name}...
+                  </div>
+                }
+              >
+                <ActiveToolkit toolId={activeTool.id} />
+              </Suspense>
+            )}
           </div>
         ) : (
           <HomeWorkbench

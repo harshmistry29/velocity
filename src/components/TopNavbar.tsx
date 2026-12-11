@@ -84,13 +84,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return TOOLS_MANIFEST.filter((t) => t.popular).slice(0, 8);
+    if (!q) return TOOLS_MANIFEST.filter((t) => t.popular && !t.comingSoon).slice(0, 8);
     return TOOLS_MANIFEST.filter(
       (t) =>
         t.name.toLowerCase().includes(q) ||
         t.description.toLowerCase().includes(q) ||
         t.keywords.some((k) => k.toLowerCase().includes(q))
-    ).slice(0, 10);
+    )
+      .sort((a, b) => Number(Boolean(a.comingSoon)) - Number(Boolean(b.comingSoon)))
+      .slice(0, 10);
   }, [query]);
 
   useEffect(() => {
@@ -118,7 +120,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   };
 
   const openRandom = () => {
-    const pick = TOOLS_MANIFEST[Math.floor(Math.random() * TOOLS_MANIFEST.length)];
+    const active = TOOLS_MANIFEST.filter((t) => !t.comingSoon);
+    const pool = active.length > 0 ? active : TOOLS_MANIFEST;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
     if (pick) onOpenTool(pick.id);
   };
 
@@ -226,7 +230,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           <Icon className="h-3.5 w-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-extrabold">{tool.name}</div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-xs font-extrabold">{tool.name}</span>
+                            {tool.comingSoon && (
+                              <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-black uppercase text-amber-600 dark:text-amber-400">
+                                Soon
+                              </span>
+                            )}
+                          </div>
                           <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10.5px]">{tool.description}</div>
                         </div>
                         {active && <span className="font-mono text-[10px] font-bold opacity-60">↵</span>}

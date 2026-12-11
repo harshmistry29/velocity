@@ -276,6 +276,32 @@
     <script>
       const CHANGELOG_ENTRIES = [
         {
+          version: 'v1.7.0',
+          date: '2026-12-11',
+          category: 'Roadmap & Polish',
+          tagType: 'ui',
+          tagLabel: 'Roadmap + UX',
+          title: 'Coming Soon Badges for Heavy/Early Tools & Ordered ROADMAP.md',
+          problem:
+            'Several early-stage or browser-limited tools (video transcoding, color-key background removal, localStorage ledgers, blind PDF signing) sat alongside polished tools without clear status.',
+          solution:
+            'Added comingSoon metadata across 19 tools with Soon badges, a Coming Soon card (plus dev Preview Early Prototype toggle), updated TopNavbar random/search sorting, and wrote ROADMAP.md.',
+          highlights: [
+            '19 early-stage tools marked Coming Soon with explanatory notes instead of being deleted.',
+            'Home directory, search dropdown, and category switcher clearly show live vs. Soon tools; Surprise Tool skips Coming Soon items.',
+            'Created ROADMAP.md locking in the ordered plan: PDF → Image → Media/QR → Phase 2 Templates → Phase 3 Excel Bulk Engine + Canva/AI Field Placer.',
+          ],
+          files: [
+            'src/types/tool.ts',
+            'src/data/toolsRegistry.ts',
+            'src/components/OverviewDirectory.tsx',
+            'src/components/TopNavbar.tsx',
+            'src/App.tsx',
+            'ROADMAP.md',
+            'CHANGELOG.md',
+          ],
+        },
+        {
           version: 'v1.6.0',
           date: '2026-12-11',
           category: 'Word to PDF',

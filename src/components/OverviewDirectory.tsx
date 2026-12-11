@@ -36,35 +36,35 @@ interface HomeWorkbenchProps {
 const ESSENTIAL_IDS = [
   'merge-pdf',
   'split-pdf',
+  'organize-pdf',
   'compress-pdf',
   'word-to-pdf',
-  'pdf-sign-edit',
+  'pdf-to-word',
   'images-to-pdf',
   'image-compressor',
   'scoopy-screenshot',
-  'habit-tracker',
-  '75-challenge',
   'invoice-generator',
+  'qr-generator',
   'attendance-calc',
 ];
 
 const ROLE_PACKS = [
-  { id: 'student', label: 'Student', icon: GraduationCap, color: 'var(--cat-calculators)', tools: ['attendance-calc', 'cgpa-calc', 'notes-manager', '75-challenge', 'images-to-pdf'] },
-  { id: 'office', label: 'Office & Client', icon: Briefcase, color: 'var(--cat-business)', tools: ['merge-pdf', 'word-to-pdf', 'pdf-sign-edit', 'invoice-generator', 'meeting-manager'] },
-  { id: 'creator', label: 'Creator & Photo', icon: Sparkles, color: 'var(--cat-creator)', tools: ['scoopy-screenshot', 'yt-thumbnail', 'poster-maker', 'certificate-maker', 'bg-remover'] },
+  { id: 'student', label: 'Student', icon: GraduationCap, color: 'var(--cat-calculators)', tools: ['attendance-calc', 'cgpa-calc', 'notes-manager', 'merge-pdf', 'images-to-pdf'] },
+  { id: 'office', label: 'Office & Client', icon: Briefcase, color: 'var(--cat-business)', tools: ['merge-pdf', 'word-to-pdf', 'compress-pdf', 'invoice-generator', 'pdf-protect'] },
+  { id: 'creator', label: 'Creator & Photo', icon: Sparkles, color: 'var(--cat-creator)', tools: ['scoopy-screenshot', 'passport-photo', 'business-card', 'certificate-maker', 'id-card-maker'] },
 ];
 
 function detectRoute(file: File): { label: string; ids: string[] } {
   const n = file.name.toLowerCase();
   if (n.endsWith('.pdf') || file.type === 'application/pdf') {
-    return { label: 'PDF detected', ids: ['merge-pdf', 'compress-pdf', 'split-pdf', 'pdf-sign-edit', 'pdf-to-word', 'pdf-to-images', 'pdf-protect'] };
+    return { label: 'PDF detected', ids: ['merge-pdf', 'compress-pdf', 'organize-pdf', 'split-pdf', 'pdf-to-word', 'pdf-to-images', 'pdf-protect'] };
   }
   if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|svg|gif)$/.test(n)) {
-    return { label: 'Image detected', ids: ['image-compressor', 'scoopy-screenshot', 'bg-remover', 'passport-photo', 'privacy-blur', 'images-to-pdf', 'image-ocr'] };
+    return { label: 'Image detected', ids: ['image-compressor', 'scoopy-screenshot', 'image-resizer', 'passport-photo', 'privacy-blur', 'images-to-pdf'] };
   }
   if (n.endsWith('.docx')) return { label: 'Word document', ids: ['word-to-pdf', 'zip-unzip', 'file-type-detector'] };
   if (/\.(xlsx|xls|csv)$/.test(n)) return { label: 'Spreadsheet', ids: ['excel-to-pdf', 'csv-json-cleaner', 'zip-unzip'] };
-  if (file.type.startsWith('video/') || /\.(mp4|webm|mov)$/.test(n)) return { label: 'Video file', ids: ['video-compressor', 'video-trimmer', 'video-converter'] };
+  if (file.type.startsWith('video/') || /\.(mp4|webm|mov)$/.test(n)) return { label: 'Video file', ids: ['video-converter', 'zip-unzip'] };
   if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/.test(n)) return { label: 'Audio file', ids: ['audio-editor', 'zip-unzip'] };
   return { label: 'File ready', ids: ['file-type-detector', 'duplicate-finder', 'zip-unzip', 'file-splitter'] };
 }
@@ -463,12 +463,19 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
               >
                 <span
                   style={CATEGORY_PASTEL[tool.category].style}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] transition-transform group-hover:scale-105 group-hover:-rotate-3"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] transition-transform group-hover:scale-105 group-hover:-rotate-3 ${tool.comingSoon ? 'opacity-65' : ''}`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-extrabold group-hover:underline">{tool.name}</div>
+                  <div className="flex items-center gap-1.5">
+                    <span className={`truncate text-[13px] font-extrabold group-hover:underline ${tool.comingSoon ? 'opacity-75' : ''}`}>{tool.name}</span>
+                    {tool.comingSoon && (
+                      <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-black uppercase text-amber-600 dark:text-amber-400">
+                        Soon
+                      </span>
+                    )}
+                  </div>
                   <p style={{ color: 'var(--text-muted)' }} className="mt-0.5 line-clamp-2 text-[11px] leading-snug">
                     {tool.description}
                   </p>

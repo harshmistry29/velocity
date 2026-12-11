@@ -27,6 +27,8 @@ export interface ToolManifestItem {
   keywords: string[];
   popular?: boolean;
   nextTools?: string[];
+  comingSoon?: boolean;
+  comingSoonNote?: string;
 }
 
 export type ToolComponentMap = Record<string, ComponentType>;

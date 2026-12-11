@@ -4,6 +4,14 @@ All notable improvements, bug fixes, and architectural upgrades to **Velocity** 
 
 ---
 
+## [v1.7.0] — 2026-12-11 — Coming Soon States & Ordered Roadmap (`ROADMAP.md`)
+
+### Added
+- **Coming Soon Tool Badges & Gate (`src/types/tool.ts`, `src/data/toolsRegistry.ts`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/App.tsx`)**: Marked 19 heavy/early-stage tools as `comingSoon: true` with clean **Soon** badges across home cards, search, and sibling pills, a dedicated Coming Soon explanation card with a **Preview Early Prototype** toggle, and updated `openRandom()` to pick only live active tools.
+- **Persistent Ordered Roadmap (`ROADMAP.md`)**: Documented the strict section-by-section upgrade plan (PDF → Image → Files/Media/QR → Phase 2 SVG Templates → Phase 3 Universal Excel Bulk Engine + Visual Canva/AI Field Placer → Coming Soon Backlog).
+
+---
+
 ## [v1.6.0] — 2026-12-11 — Hybrid `docx-preview` Word-to-PDF Engine
 
 ### Upgraded
