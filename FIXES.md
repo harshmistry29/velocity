@@ -122,9 +122,24 @@ This document summarizes every issue identified across the **Velocity** PDF tool
 
 ---
 
+## 8. Excel/CSV → PDF Wide-Sheet Engine & Word → PDF OOXML/DOM Fidelity Repair (`ExcelToPdfTool.tsx`, `docxEnhancer.ts`, `WordToPdfTool.tsx`, `richPdfBuilder.ts`)
+
+### Problem
+- **Excel/CSV → PDF**: Wide datasets (such as 133-column × multi-thousand-row CSV/XLSX sheets) forced all columns into a single page width (~5pt per column), wrapping cells 1 character per line into hundreds of unreadable pages (e.g., 661 pages) while freezing the browser UI.
+- **Word (`.docx`) → PDF**: Floating images, horizontal/shape divider lines, font families, and base font sizes could disappear or shift due to:
+  1. Tailwind v4 Preflight (`img { max-width: 100%; display: block; }`) collapsing `docx-preview`'s `width: 0px` `wrapNone` floating image wrappers to `0px`.
+  2. `docx-preview` ignoring DrawingML `<wps:wsp>` / `<wpg:wgp>` shapes/lines/textboxes, `<v:roundrect>`, `w:hAnsi` fonts, `--docx-minorAscii-font` vars, `o:relid`, case-sensitive `.PNG`/`.JPG` `[Content_Types]` entries, and setting `height="0"` on horizontal VML `<v:line>` elements.
+  3. `toJpeg` skipping document `<style>`/`@font-face` rules (`skipFonts: true`), inheriting `"Outfit"` `16px` app styles when defaults were missing, and `buildRichPdfFromRenderedDom` discarding DOM positions and always emitting Helvetica.
+
+### How We Fixed It
+- **Built `buildSpreadsheetPdf` + `ExcelToPdfTool.tsx`**: Added smart column-width sampling, **Split Columns** into readable labeled horizontal bands (`Columns 1–10`, `11–20`...), **Wide Single Canvas** (expanding PDF width cleanly), row range scoping, repeated headers, chunked `yieldToUiFrame()` progress + Cancel button, virtualized preview, and tool handoffs.
+- **Built `src/tools/pdf/docxEnhancer.ts` + upgraded `WordToPdfTool.tsx` & `richPdfBuilder.ts`**: Pre-processes `.docx` OOXML archives and repairs the live `docx-preview` DOM (neutralizing Tailwind image/SVG resets, extracting DrawingML shapes/lines/textboxes, fixing VML lines & MIME headers, mapping theme font stacks & `docDefaults`, enabling `experimental: true` tab stops), passes inlined CSS via `fontEmbedCSS` with whitespace canvas slicing in `buildExactVisualPdfFromDom`, and upgrades `buildRichPdfFromRenderedDom` to read true DOM `getBoundingClientRect()` & `Range.getClientRects()` coordinates with Serif/Sans/Mono font families.
+
+---
+
 ## Summary of Files Added & Modified
 
-- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/data/toolsRegistry.ts`, `src/tools/pdf/PdfToolkit.tsx`
+- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/data/toolsRegistry.ts`, `src/types/tool.ts`, `src/tools/pdf/PdfToolkit.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `CHANGELOG.md`, `public/changelog.html`, `FIXES.md`
 - **Added**:
   - `src/context/ToolHandoffContext.tsx`
   - `src/tools/pdf/pdfThumb.ts`
@@ -136,7 +151,10 @@ This document summarizes every issue identified across the **Velocity** PDF tool
   - `src/tools/pdf/ResizeModal.tsx`
   - `src/tools/pdf/SplitPdfTool.tsx`
   - `src/tools/pdf/richPdfBuilder.ts`
+  - `src/tools/pdf/docxEnhancer.ts`
   - `src/tools/pdf/WordToPdfTool.tsx`
+  - `src/tools/pdf/ExcelToPdfTool.tsx`
   - `src/tools/pdf/richDocxBuilder.ts`
   - `src/tools/pdf/PdfToWordTool.tsx`
+  - `ROADMAP.md`
   - `FIXES.md`

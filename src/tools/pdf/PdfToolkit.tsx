@@ -14,6 +14,7 @@ import { OrganizePdfTool } from './OrganizePdfTool';
 import { SplitPdfTool } from './SplitPdfTool';
 import { PdfToWordTool } from './PdfToWordTool';
 import { WordToPdfTool } from './WordToPdfTool';
+import { ExcelToPdfTool } from './ExcelToPdfTool';
 import { extractStructuredPdfModel, type StyledSpan } from './richDocxBuilder';
 import { buildRichPdfFromHtml } from './richPdfBuilder';
 import {
@@ -135,109 +136,7 @@ const PdfToExcel: React.FC = () => {
   );
 };
 
-/* 8. Excel / CSV to PDF (Formatted Table Renderer) */
-const ExcelToPdf: React.FC = () => {
-  const [sheets, setSheets] = useState<{ name: string; rows: string[][] }[]>([]);
-  const [activeSheet, setActiveSheet] = useState(0);
-  const [name, setName] = useState('');
-  const [landscape, setLandscape] = useState(true);
-  const [busy, setBusy] = useState(false);
-
-  const onFile = async (fs: File[]) => {
-    const f = fs[0];
-    if (!f) return;
-    setName(f.name);
-    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-    const loaded = wb.SheetNames.map((sName) => {
-      const sheet = wb.Sheets[sName];
-      const data = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 });
-      return {
-        name: sName,
-        rows: data
-          .map((r) => r.map((v) => String(v ?? '')))
-          .filter((r) => r.some((cell) => cell.trim() !== '')),
-      };
-    });
-    setSheets(loaded);
-    setActiveSheet(0);
-  };
-
-  const currentSheet = sheets[activeSheet];
-
-  const exportPdf = async () => {
-    if (!currentSheet || currentSheet.rows.length === 0) return;
-    setBusy(true);
-    try {
-      const esc = (s: string) =>
-        s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const [headRow, ...bodyRows] = currentSheet.rows;
-      const colCount = Math.max(1, ...currentSheet.rows.map((r) => r.length));
-      const thead = `<thead><tr>${Array.from({ length: colCount }, (_, i) => `<th>${esc(headRow[i] ?? '')}</th>`).join('')}</tr></thead>`;
-      const tbody = `<tbody>${bodyRows
-        .map(
-          (r) =>
-            `<tr>${Array.from({ length: colCount }, (_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`
-        )
-        .join('')}</tbody>`;
-      const html = `<h1>${esc(stripExtension(name || 'Spreadsheet'))} — ${esc(currentSheet.name)}</h1><table>${thead}${tbody}</table>`;
-      const bytes = await buildRichPdfFromHtml(html, {
-        title: stripExtension(name || 'Spreadsheet'),
-        landscape,
-        baseFontSize: 9.5,
-      });
-      downloadBlob(pdfBytesToBlob(bytes), `${stripExtension(name || 'sheet')}.pdf`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <Dropzone accept=".xlsx,.xls,.csv" onFiles={onFile} title="Drop an Excel (.xlsx/.xls) or CSV file to convert to a styled PDF table" />
-      {currentSheet && (
-        <Panel
-          title={`${name} (${currentSheet.rows.length} rows)`}
-          right={
-            <div className="flex flex-wrap items-center gap-2">
-              {sheets.length > 1 && (
-                <select
-                  value={activeSheet}
-                  onChange={(e) => setActiveSheet(Number(e.target.value))}
-                  className="px-2 py-1 text-xs"
-                >
-                  {sheets.map((s, idx) => (
-                    <option key={s.name} value={idx}>{s.name}</option>
-                  ))}
-                </select>
-              )}
-              <label className="flex items-center gap-1 text-xs font-bold">
-                <input type="checkbox" checked={landscape} onChange={(e) => setLandscape(e.target.checked)} />
-                Landscape
-              </label>
-              <PrimaryButton disabled={busy} onClick={() => void exportPdf()}>
-                {busy ? 'Generating...' : 'Export Formatted PDF'}
-              </PrimaryButton>
-            </div>
-          }
-        >
-          <div className="max-h-80 overflow-auto rounded-xl border border-[var(--border-app)]">
-            <table className="w-full border-collapse text-xs font-mono">
-              <tbody>
-                {currentSheet.rows.slice(0, 50).map((r, i) => (
-                  <tr key={i} className={i === 0 ? 'bg-[var(--bg-muted)] font-extrabold' : 'border-t border-[var(--border-app)]'}>
-                    {r.map((cell, j) => (
-                      <td key={j} className="border-r border-[var(--border-app)] px-2.5 py-1.5 max-w-[200px] truncate">{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-      )}
-    </div>
-  );
-};
+/* 8. Excel / CSV to PDF -> see ./ExcelToPdfTool.tsx */
 
 /* 9. PDF to Markdown (Headings, Bold/Italic, Lists & Tables) */
 function spansToMd(spans: StyledSpan[]): string {
@@ -978,7 +877,7 @@ export default function PdfToolkit({ toolId }: { toolId: string }) {
     case 'pdf-to-word': return <PdfToWordTool />;
     case 'word-to-pdf': return <WordToPdfTool />;
     case 'pdf-to-excel': return <PdfToExcel />;
-    case 'excel-to-pdf': return <ExcelToPdf />;
+    case 'excel-to-pdf': return <ExcelToPdfTool />;
     case 'pdf-to-markdown': return <PdfToMarkdown />;
     case 'markdown-html-pdf': return <MarkdownTextToPdf />;
     case 'pdf-to-images': return <PdfToImages />;

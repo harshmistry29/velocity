@@ -23,6 +23,11 @@ import { useToast } from '../../context/ToastContext';
 import { useToolHandoff } from '../../context/ToolHandoffContext';
 import { downloadBlob, formatBytes, stripExtension } from '../../utils/fileHelpers';
 import { pdfBytesToBlob } from '../../utils/pdfClient';
+import {
+  collectDocxStyleCssText,
+  enhanceRenderedDocxDom,
+  preprocessDocxArchive,
+} from './docxEnhancer';
 import { yieldToUiFrame } from './pdfThumb';
 import {
   buildExactVisualPdfFromDom,
@@ -97,13 +102,17 @@ export const WordToPdfTool: React.FC = () => {
       bodyHost.innerHTML = '';
 
       try {
-        await renderAsync(docBuffer.slice(0), bodyHost, styleHost, {
+        const preprocessed = await preprocessDocxArchive(docBuffer);
+        if (cancelled) return;
+
+        await renderAsync(preprocessed.buffer, bodyHost, styleHost, {
           className: 'docx',
           inWrapper: false,
           breakPages: true,
           ignoreWidth: false,
           ignoreHeight: false,
           ignoreFonts: false,
+          experimental: true,
           renderHeaders: true,
           renderFooters: true,
           renderFootnotes: true,
@@ -113,6 +122,9 @@ export const WordToPdfTool: React.FC = () => {
         });
 
         if (cancelled) return;
+        await enhanceRenderedDocxDom(bodyHost, styleHost, preprocessed);
+        if (cancelled) return;
+
         const sections = Array.from(bodyHost.querySelectorAll('section.docx')) as HTMLElement[];
         const text = (bodyHost.textContent ?? '').trim();
         setPageCount(sections.length || 1);
@@ -163,13 +175,15 @@ export const WordToPdfTool: React.FC = () => {
 
     try {
       const title = stripExtension(sourceFile.name);
+      const fontEmbedCSS = styleHostRef.current ? collectDocxStyleCssText(styleHostRef.current) : '';
       const bytes =
         mode === 'exact'
           ? await buildExactVisualPdfFromDom(sections, {
               title,
+              fontEmbedCSS,
               onProgress: (pg, total) => {
                 setProgressPct(Math.min(92, Math.round((pg / Math.max(1, total)) * 92)));
-                setProgressLabel(`Rendering page ${pg} of ${total} at 2x fidelity...`);
+                setProgressLabel(`Rendering page ${pg} of ${total} at high fidelity...`);
               },
             })
           : await buildRichPdfFromRenderedDom(sections, {
@@ -227,6 +241,10 @@ export const WordToPdfTool: React.FC = () => {
           box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
           border: 1px solid rgba(0, 0, 0, 0.1);
           margin: 0 auto !important;
+        }
+        .vel-docx-stage section.docx img,
+        .vel-docx-stage section.docx svg {
+          max-width: none !important;
         }
       `}</style>
 
@@ -399,11 +417,11 @@ export const WordToPdfTool: React.FC = () => {
                   style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                   className="rounded px-1.5 py-0.5 font-mono text-[9px] font-black uppercase"
                 >
-                  95%+ Match
+                  High Fidelity
                 </span>
               </div>
               <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-[10.5px]">
-                Keeps divider lines, colors, table shading, merged cells, floating images, headers/footers & non-Latin fonts intact.
+                Keeps divider lines, shapes, colors, tables, floating images, fonts, headers/footers & multi-page breaks intact.
               </p>
             </button>
 
@@ -429,7 +447,7 @@ export const WordToPdfTool: React.FC = () => {
                 </span>
               </div>
               <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-[10.5px]">
-                Outputs selectable PDF text preserving computed font sizes, colors, borders, bold/italic, tables & images.
+                Outputs coordinate-accurate selectable vector PDF text preserving fonts, sizes, divider lines, shapes, tables & images.
               </p>
             </button>
           </div>

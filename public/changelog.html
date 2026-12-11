@@ -276,6 +276,32 @@
     <script>
       const CHANGELOG_ENTRIES = [
         {
+          version: 'v1.8.0',
+          date: '2026-12-11',
+          category: 'Excel & Word PDF Fixes',
+          tagType: 'fix',
+          tagLabel: 'Major Bugfix',
+          title: 'Wide-Sheet Excel-to-PDF Engine & Word OOXML/DOM Fidelity Fix',
+          problem:
+            'Wide spreadsheets (133+ columns) squeezed every column onto 1 page (~5pt each), generating 661 unreadable pages and stalling the tab. Word-to-PDF dropped floating images (Tailwind max-width: 100% on 0px anchors), DrawingML shapes/lines, VML lines, and inherited app Outfit fonts.',
+          solution:
+            'Built buildSpreadsheetPdf + ExcelToPdfTool (Split Column Bands, Wide Poster Canvas, row scoping, async progress + Cancel), and added docxEnhancer + DOM-coordinate Vector & Exact visual Word-to-PDF upgrades.',
+          highlights: [
+            'Wide spreadsheets auto-split into readable labeled column bands (Cols 1–10, 11–20...) or Wide Single Canvas up to 14,400pt.',
+            'Word-to-PDF neutralizes Tailwind preflight image resets, extracts DrawingML shapes/lines/textboxes, fixes VML 0-height lines and media MIME types, enables tab stops, and embeds document CSS/fonts.',
+            'Selectable Vector PDF reads true DOM Range and bounding-rect coordinates with Serif/Sans/Mono font families.',
+          ],
+          files: [
+            'src/tools/pdf/ExcelToPdfTool.tsx',
+            'src/tools/pdf/docxEnhancer.ts',
+            'src/tools/pdf/WordToPdfTool.tsx',
+            'src/tools/pdf/richPdfBuilder.ts',
+            'src/tools/pdf/PdfToolkit.tsx',
+            'CHANGELOG.md',
+            'FIXES.md',
+          ],
+        },
+        {
           version: 'v1.7.0',
           date: '2026-12-11',
           category: 'Roadmap & Polish',

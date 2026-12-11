@@ -4,6 +4,17 @@ All notable improvements, bug fixes, and architectural upgrades to **Velocity** 
 
 ---
 
+## [v1.8.0] — 2026-12-11 — Word Fidelity Deep Fix & Wide-Sheet Excel-to-PDF Engine
+
+### Fixed
+- **Excel / CSV → PDF 661-Page Squished Table & Freeze Bug (`src/tools/pdf/ExcelToPdfTool.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/PdfToolkit.tsx`)**:
+  - Replaced single-width squeezed HTML rendering with `buildSpreadsheetPdf` featuring **Split Columns (Readable Page Bands)** (`Columns 1–10`, `11–20`...), **Wide Single Canvas** (auto-expands page width up to `14,400pt`), and **Compact Fit** modes.
+  - Added row range selectors (`All`, `First 250`, `First 100`, `Custom`), repeat-header & pin-Col-1 toggles, chunked `yieldToUiFrame` progress bar + **Cancel**, virtualized preview table, and next-tool handoffs.
+- **Word (`.docx`) → PDF Missing Images, Lines & Fonts (`src/tools/pdf/docxEnhancer.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `src/tools/pdf/richPdfBuilder.ts`)**:
+  - Added OOXML pre-processing + live DOM enhancement to prevent floating `wrapNone` image collapse (`max-width: none !important` against Tailwind preflight), repair uppercase `.PNG`/`.JPG` MIME types and VML `o:relid`, extract & render DrawingML `<wps:wsp>` / `<wpg:wgp>` / `<v:roundrect>` shapes, divider lines, and textboxes, fix `height="0"` VML horizontal lines, define all theme font CSS variables + `w:hAnsi` + `docDefaults`, enable `experimental: true` tab stops, inline document CSS/fonts via `fontEmbedCSS`, slice un-broken tall sections across whitespace gaps, and rebuild **Selectable Vector PDF** using live DOM `Range` / bounding-rect coordinates with Serif/Sans/Mono font matching.
+
+---
+
 ## [v1.7.0] — 2026-12-11 — Coming Soon States & Ordered Roadmap (`ROADMAP.md`)
 
 ### Added
