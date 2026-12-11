@@ -50,7 +50,7 @@ const ESSENTIAL_IDS = [
 
 const ROLE_PACKS = [
   { id: 'student', label: 'Student', icon: GraduationCap, color: 'var(--cat-calculators)', tools: ['attendance-calc', 'cgpa-calc', 'notes-manager', 'merge-pdf', 'images-to-pdf'] },
-  { id: 'office', label: 'Office & Client', icon: Briefcase, color: 'var(--cat-business)', tools: ['merge-pdf', 'word-to-pdf', 'compress-pdf', 'invoice-generator', 'pdf-protect'] },
+  { id: 'office', label: 'Office & Client', icon: Briefcase, color: 'var(--cat-business)', tools: ['merge-pdf', 'word-to-pdf', 'pptx-to-pdf', 'compress-pdf', 'pdf-protect'] },
   { id: 'creator', label: 'Creator & Photo', icon: Sparkles, color: 'var(--cat-creator)', tools: ['scoopy-screenshot', 'passport-photo', 'business-card', 'certificate-maker', 'id-card-maker'] },
 ];
 
@@ -63,7 +63,9 @@ function detectRoute(file: File): { label: string; ids: string[] } {
     return { label: 'Image detected', ids: ['image-compressor', 'scoopy-screenshot', 'image-resizer', 'passport-photo', 'privacy-blur', 'images-to-pdf'] };
   }
   if (n.endsWith('.docx')) return { label: 'Word document', ids: ['word-to-pdf', 'zip-unzip', 'file-type-detector'] };
+  if (n.endsWith('.pptx')) return { label: 'PowerPoint deck', ids: ['pptx-to-pdf', 'zip-unzip', 'file-type-detector'] };
   if (/\.(xlsx|xls|csv)$/.test(n)) return { label: 'Spreadsheet', ids: ['excel-to-pdf', 'csv-json-cleaner', 'zip-unzip'] };
+  if (/\.(md|markdown|txt)$/.test(n)) return { label: 'Text / Markdown', ids: ['markdown-html-pdf', 'word-counter', 'text-formatter'] };
   if (file.type.startsWith('video/') || /\.(mp4|webm|mov)$/.test(n)) return { label: 'Video file', ids: ['video-converter', 'zip-unzip'] };
   if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/.test(n)) return { label: 'Audio file', ids: ['audio-editor', 'zip-unzip'] };
   return { label: 'File ready', ids: ['file-type-detector', 'duplicate-finder', 'zip-unzip', 'file-splitter'] };

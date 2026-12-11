@@ -14,20 +14,18 @@
 - [x] **Compress PDF** (`CompressPdfTool.tsx`) — Zero-bloat Smart Auto engine (Original vs. Lossless vs. Raster), file selection cards, batch ZIP, progress bar.
 - [x] **Organize PDF** (`OrganizePdfTool.tsx`, `CropModal.tsx`, `ResizeModal.tsx`) — Visual page grid, FLIP sliding drag-and-drop, in-place Exclude/Restore/Remove Now, Extract Selected, interactive Crop & lossless Resize.
 - [x] **Split PDF** (`SplitPdfTool.tsx`) — Visual Scissor Cuts, Pick & Extract, Every N Pages, Custom Ranges, batch Chapter/Part renaming before & after splitting, per-part handoffs.
-- [x] **Word (`.docx`) ↔ PDF** (`WordToPdfTool.tsx`, `PdfToWordTool.tsx`) — Hybrid `docx-preview` Exact Visual + Selectable Vector PDF; Editable Layout + Exact Visual `.docx` export.
-- [x] **Excel ↔ PDF & Markdown ↔ PDF** (`PdfToolkit.tsx`) — Bordered multi-sheet PDF tables, column-aware `.xlsx`/`.csv`, structured Markdown.
+- [x] **Word (`.docx`) ↔ PDF** (`WordToPdfTool.tsx`, `docxEnhancer.ts`, `PdfToWordTool.tsx`) — Hybrid `docx-preview` OOXML/DOM enhancer + Exact Visual + Coordinate Selectable Vector PDF; Editable Layout + Exact Visual `.docx` export.
+- [x] **Excel / CSV ↔ PDF** (`ExcelToPdfTool.tsx`, `richPdfBuilder.ts`) — Wide-sheet column-band splitting (`Cols 1–10`, `11–20`...), Wide Poster Canvas, row scoping, progress + Cancel.
+- [x] **Images ↔ PDF Studios** (`ImagesToPdfTool.tsx`, `ImageCropModal.tsx`, `PdfToImagesTool.tsx`) — FLIP sliding photo gallery, interactive crop & scan filters (`Auto Scan`, `B&W Doc`), paper matte frame preview, page cropping, PNG/JPG/WebP up to 4x DPI.
+- [x] **PowerPoint (`.pptx`) → PDF** (`PptxToPdfTool.tsx`, `pptxParser.ts`) — Full 2x slides, 2/4/6-up A4 handouts with Speaker Notes, and Vector PDF.
+- [x] **Markdown → PDF Studio** (`MarkdownToPdfTool.tsx`) — 4 document themes, quick formatting bar, `.md`/`.txt` import, Paper vs Split views, Vector & Styled Visual engines.
+- [x] **Watermark & Page Numbers Studio** (`WatermarkNumbersTool.tsx`) — Live WYSIWYG overlay, single/tiled/logo PNG watermarks, 9-point grid, custom numbering templates & page scopes.
+- [x] **PDF Redactor Studio** (`PdfRedactorTool.tsx`) — Multi-page visual boxes, auto-search Emails/Phones/Words across all pages, Blackout/Whiteout/Pixelate burn-in, metadata scrubbing.
 
 #### Suggested Next PDF Improvements *(In Priority Order)*
-1. **PDF Watermark & Page Numbers (`watermark-numbers-pdf`)** — *Highest quick win*:
-   - Add live page preview, corner/header/footer position picker (Top/Bottom, Left/Center/Right), skip cover page (`Start from page 2`), custom font size/rotation/tiled watermark, progress bar & 1-click tool handoff.
-2. **PDF Redactor (`pdf-redactor`)** — *Fixes an existing limitation*:
-   - Currently clears `boxes` whenever switching pages (`PdfToolkit.tsx`). Upgrade to save redaction boxes **per page**, support undo/delete box, show multi-page thumbnail strip, and export with progress bar + handoff.
-3. **Images to PDF (`images-to-pdf`) & PDF to Images (`pdf-to-images`)**:
-   - `Images to PDF`: Add drag-and-drop photo card reordering, rotation, fit/fill/cover options, progress bar, and handoff to Compress/Protect.
-   - `PDF to Images`: Add per-page selection checkboxes, WebP output format, ZIP + individual download progress bar.
-4. **PDF Editor & Signer (`pdf-sign-edit`)** — *(Currently marked Coming Soon)*:
+1. **PDF Editor & Signer (`pdf-sign-edit`)** — *(Currently marked Coming Soon)*:
    - Replace blind `%` X/Y sliders with an interactive rendered PDF page canvas where users click & drag to place drawn signatures, typed text, dates, checkmarks, or stamps across any page — then promote out of **Coming Soon**!
-5. **PDF Compare (`pdf-compare`) & PDF Protect/Unlock (`pdf-protect`)**:
+2. **PDF Compare (`pdf-compare`) & PDF Protect/Unlock (`pdf-protect`)**:
    - Add word-level highlight diffs + side-by-side page images in `PDF Compare`; add PDF metadata/preview card + password strength & handoff in `PDF Protect`.
 
 ---

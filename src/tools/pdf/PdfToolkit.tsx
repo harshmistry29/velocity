@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { PDFCheckBox, PDFDocument, PDFTextField, StandardFonts, degrees, rgb } from '@cantoo/pdf-lib';
-import { marked } from 'marked';
+import { PDFCheckBox, PDFDocument, PDFTextField, StandardFonts, rgb } from '@cantoo/pdf-lib';
 import * as XLSX from 'xlsx';
 import { createWorker } from 'tesseract.js';
 import { Download, Loader2 } from 'lucide-react';
@@ -14,10 +13,13 @@ import { SplitPdfTool } from './SplitPdfTool';
 import { PdfToWordTool } from './PdfToWordTool';
 import { WordToPdfTool } from './WordToPdfTool';
 import { ExcelToPdfTool } from './ExcelToPdfTool';
+import { PptxToPdfTool } from './PptxToPdfTool';
+import { MarkdownToPdfTool } from './MarkdownToPdfTool';
 import { PdfToImagesTool } from './PdfToImagesTool';
 import { ImagesToPdfTool } from './ImagesToPdfTool';
+import { WatermarkNumbersTool } from './WatermarkNumbersTool';
+import { PdfRedactorTool } from './PdfRedactorTool';
 import { extractStructuredPdfModel, type StyledSpan } from './richDocxBuilder';
-import { buildRichPdfFromHtml } from './richPdfBuilder';
 import {
   canvasToBlob,
   downloadBlob,
@@ -30,12 +32,6 @@ import {
   pdfBytesToBlob,
   pdfjsLib,
 } from '../../utils/pdfClient';
-
-function hexToRgb01(hex: string) {
-  const clean = hex.replace('#', '');
-  const n = parseInt(clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean, 16) || 0;
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-}
 
 /* 1. Merge PDF -> see ./MergePdfTool.tsx */
 
@@ -221,50 +217,9 @@ const PdfToMarkdown: React.FC = () => {
   );
 };
 
-/* 10. Markdown / HTML to PDF (Rich Rendered Typography & Tables) */
-const MarkdownTextToPdf: React.FC = () => {
-  const [text, setText] = useState(
-    '# Project Notes\n\nWrite **Markdown** with *rich formatting*, `inline code`, lists, and tables.\n\n## Key Highlights\n\n- Preserves headings, bold, italic & links\n- Supports bullet lists and numbered steps\n- Renders GFM tables cleanly in PDF\n\n| Item | Status | Notes |\n| --- | --- | --- |\n| Layout | Ready | Vector text |\n| Tables | Styled | Auto-wrapped |'
-  );
-  const [title, setTitle] = useState('Velocity Document');
-  const [size, setSize] = useState(10.5);
-  const [busy, setBusy] = useState(false);
+/* 10. Markdown / Text to PDF -> see ./MarkdownToPdfTool.tsx */
 
-  const previewHtml = String(marked.parse(text));
-
-  const exportPdf = async () => {
-    setBusy(true);
-    try {
-      const bytes = await buildRichPdfFromHtml(previewHtml, {
-        title,
-        baseFontSize: size,
-      });
-      downloadBlob(pdfBytesToBlob(bytes), `${title.toLowerCase().replace(/\s+/g, '-') || 'doc'}.pdf`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Panel
-      title="Markdown / HTML → Formatted PDF"
-      right={
-        <PrimaryButton disabled={busy} onClick={() => void exportPdf()}>
-          {busy ? 'Generating...' : 'Export Formatted PDF'}
-        </PrimaryButton>
-      }
-    >
-      <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className="rounded-xl border border-[var(--border-app)] px-3 py-1.5" />
-        <label className="flex items-center gap-2 font-bold">Font: {size}pt <input type="range" min={8.5} max={14} step={0.5} value={size} onChange={(e) => setSize(Number(e.target.value))} /></label>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <textarea rows={14} value={text} onChange={(e) => setText(e.target.value)} className="w-full rounded-xl border border-[var(--border-app)] p-3 font-mono text-xs" />
-        <div className="max-h-[340px] overflow-y-auto rounded-xl border border-[var(--border-app)] bg-white p-4 text-xs text-slate-900 prose prose-sm max-w-none [&_h1]:text-lg [&_h1]:font-black [&_h2]:text-base [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-slate-300 [&_th]:bg-slate-100 [&_th]:px-2 [&_th]:py-1 [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_code]:bg-slate-100 [&_code]:px-1" dangerouslySetInnerHTML={{ __html: previewHtml }} />
-      </div>
-    </Panel>
-  );
-};
+/* 10b. PowerPoint (PPTX) to PDF -> see ./PptxToPdfTool.tsx */
 
 /* 11. PDF to Images -> see ./PdfToImagesTool.tsx */
 
@@ -395,56 +350,7 @@ const PdfOcrScanner: React.FC = () => {
   );
 };
 
-/* 15. Watermark & Page Numbers */
-const WatermarkNumbersPdf: React.FC = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [watermark, setWatermark] = useState('CONFIDENTIAL');
-  const [addNumbers, setAddNumbers] = useState(true);
-  const [color, setColor] = useState('#ef4444');
-  const [opacity, setOpacity] = useState(0.2);
-
-  useReceiveHandoffFile('watermark-numbers-pdf', (f) => setFile(f));
-
-  const apply = async () => {
-    if (!file) return;
-    const doc = await PDFDocument.load(await file.arrayBuffer());
-    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-    const reg = await doc.embedFont(StandardFonts.Helvetica);
-    const pages = doc.getPages();
-    const col = hexToRgb01(color);
-
-    pages.forEach((pg, i) => {
-      const { width, height } = pg.getSize();
-      if (watermark.trim()) {
-        const tw = bold.widthOfTextAtSize(watermark, 48);
-        pg.drawText(watermark, { x: width / 2 - tw * 0.35, y: height / 2 - tw * 0.2, size: 48, font: bold, color: col, opacity, rotate: degrees(35) });
-      }
-      if (addNumbers) {
-        const label = `Page ${i + 1} of ${pages.length}`;
-        const nw = reg.widthOfTextAtSize(label, 10);
-        pg.drawText(label, { x: (width - nw) / 2, y: 18, size: 10, font: reg, color: rgb(0.35, 0.38, 0.45) });
-      }
-    });
-    downloadBlob(pdfBytesToBlob(await doc.save()), `${stripExtension(file.name)}-stamped.pdf`);
-  };
-
-  return (
-    <div className="space-y-4">
-      <Dropzone accept=".pdf,application/pdf" onFiles={(fs) => setFile(fs[0])} title="Drop a PDF to add watermarks & page numbers" />
-      <Panel title={file ? `Stamp Options — ${file.name} (${formatBytes(file.size)})` : 'Stamp Options'}>
-        <div className="grid gap-3 sm:grid-cols-3 text-xs mb-4">
-          <label>Watermark Text<input value={watermark} onChange={(e) => setWatermark(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--border-app)] px-3 py-2" /></label>
-          <label>Opacity ({Math.round(opacity * 100)}%)<input type="range" min={0.05} max={0.75} step={0.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="mt-3 w-full" /></label>
-          <label>Color<input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="mt-1 block h-9 w-full rounded" /></label>
-        </div>
-        <div className="flex items-center justify-between text-xs">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={addNumbers} onChange={(e) => setAddNumbers(e.target.checked)} /> Add footer page numbers (`Page X of Y`)</label>
-          <PrimaryButton disabled={!file} onClick={apply}>Apply & Download</PrimaryButton>
-        </div>
-      </Panel>
-    </div>
-  );
-};
+/* 15. Watermark & Page Numbers -> see ./WatermarkNumbersTool.tsx */
 
 /* 16. PDF Compare */
 const PdfCompare: React.FC = () => {
@@ -487,89 +393,7 @@ const PdfCompare: React.FC = () => {
   );
 };
 
-/* 17. PDF Redactor */
-const PdfRedactor: React.FC = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [pageIdx, setPageIdx] = useState(1);
-  const [numPages, setNumPages] = useState(0);
-  const [boxes, setBoxes] = useState<{ x: number; y: number; w: number; h: number }[]>([]);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const dragStart = useRef<{ x: number; y: number } | null>(null);
-
-  const renderPage = async (f: File, p: number) => {
-    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-    setNumPages(pdf.numPages);
-    const page = await pdf.getPage(p);
-    const vp = page.getViewport({ scale: 1.4 });
-    const c = canvasRef.current!;
-    c.width = vp.width; c.height = vp.height;
-    await page.render({ canvasContext: c.getContext('2d')!, viewport: vp, canvas: c }).promise;
-  };
-
-  const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = canvasRef.current!.getBoundingClientRect();
-    dragStart.current = { x: ((e.clientX - rect.left) / rect.width) * canvasRef.current!.width, y: ((e.clientY - rect.top) / rect.height) * canvasRef.current!.height };
-  };
-
-  const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dragStart.current) return;
-    const c = canvasRef.current!;
-    const rect = c.getBoundingClientRect();
-    const x2 = ((e.clientX - rect.left) / rect.width) * c.width;
-    const y2 = ((e.clientY - rect.top) / rect.height) * c.height;
-    const box = { x: Math.min(dragStart.current.x, x2), y: Math.min(dragStart.current.y, y2), w: Math.abs(x2 - dragStart.current.x), h: Math.abs(y2 - dragStart.current.y) };
-    dragStart.current = null;
-    if (box.w > 4 && box.h > 4) {
-      setBoxes((p) => [...p, box]);
-      const ctx = c.getContext('2d')!;
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(box.x, box.y, box.w, box.h);
-    }
-  };
-
-  const exportRedacted = async () => {
-    if (!file || !canvasRef.current) return;
-    // Rasterize page permanently so underlying text cannot be copied!
-    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-    const out = await PDFDocument.create();
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const pg = await pdf.getPage(i);
-      const vp = pg.getViewport({ scale: 1.4 });
-      const c = i === pageIdx ? canvasRef.current : document.createElement('canvas');
-      if (i !== pageIdx) {
-        c.width = vp.width; c.height = vp.height;
-        await pg.render({ canvasContext: c.getContext('2d')!, viewport: vp, canvas: c }).promise;
-      }
-      const img = await out.embedPng(await (await canvasToBlob(c, 'image/png')).arrayBuffer());
-      const origVp = pg.getViewport({ scale: 1 });
-      out.addPage([origVp.width, origVp.height]).drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
-    }
-    downloadBlob(pdfBytesToBlob(await out.save()), `${stripExtension(file.name)}-redacted.pdf`);
-  };
-
-  return (
-    <div className="space-y-4">
-      <Dropzone accept=".pdf,application/pdf" onFiles={(fs) => { setFile(fs[0]); setBoxes([]); setPageIdx(1); renderPage(fs[0], 1); }} title="Drop a PDF, then drag black boxes to permanently redact sensitive areas" />
-      {file && (
-        <Panel
-          title={`Page ${pageIdx} of ${numPages} • ${boxes.length} redactions`}
-          right={
-            <div className="flex gap-2">
-              <button onClick={() => { setBoxes([]); renderPage(file, pageIdx); }} className="rounded-xl border border-[var(--border-strong)] px-3 py-1.5 text-xs">Reset Page</button>
-              <PrimaryButton onClick={exportRedacted}>Burn Redactions & Export PDF</PrimaryButton>
-            </div>
-          }
-        >
-          <div className="mb-3 flex gap-2 text-xs">
-            <button disabled={pageIdx <= 1} onClick={() => { const p = pageIdx - 1; setPageIdx(p); setBoxes([]); renderPage(file, p); }} className="rounded border border-[var(--border-strong)] px-2.5 py-1 disabled:opacity-40">Prev</button>
-            <button disabled={pageIdx >= numPages} onClick={() => { const p = pageIdx + 1; setPageIdx(p); setBoxes([]); renderPage(file, p); }} className="rounded border border-[var(--border-strong)] px-2.5 py-1 disabled:opacity-40">Next</button>
-          </div>
-          <canvas ref={canvasRef} onPointerDown={onDown} onPointerUp={onUp} className="max-w-full cursor-crosshair rounded-xl border border-[var(--border-strong)] bg-white touch-none" />
-        </Panel>
-      )}
-    </div>
-  );
-};
+/* 17. PDF Redactor -> see ./PdfRedactorTool.tsx */
 
 /* 18. PDF Protect & Unlock */
 const PdfProtectUnlock: React.FC = () => {
@@ -748,14 +572,15 @@ export default function PdfToolkit({ toolId }: { toolId: string }) {
     case 'pdf-to-excel': return <PdfToExcel />;
     case 'excel-to-pdf': return <ExcelToPdfTool />;
     case 'pdf-to-markdown': return <PdfToMarkdown />;
-    case 'markdown-html-pdf': return <MarkdownTextToPdf />;
+    case 'markdown-html-pdf': return <MarkdownToPdfTool />;
+    case 'pptx-to-pdf': return <PptxToPdfTool />;
     case 'pdf-to-images': return <PdfToImagesTool />;
     case 'images-to-pdf': return <ImagesToPdfTool />;
     case 'pdf-sign-edit': return <PdfSignEdit />;
     case 'pdf-ocr': return <PdfOcrScanner />;
-    case 'watermark-numbers-pdf': return <WatermarkNumbersPdf />;
+    case 'watermark-numbers-pdf': return <WatermarkNumbersTool />;
     case 'pdf-compare': return <PdfCompare />;
-    case 'pdf-redactor': return <PdfRedactor />;
+    case 'pdf-redactor': return <PdfRedactorTool />;
     case 'pdf-protect': return <PdfProtectUnlock />;
     case 'pdf-form-filler': return <PdfFormFiller />;
     case 'pdf-repair-inspect': return <PdfRepairInspect />;

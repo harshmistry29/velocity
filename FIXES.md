@@ -153,9 +153,25 @@ This document summarizes every issue identified across the **Velocity** PDF tool
 
 ---
 
+## 10. Markdown Studio, PowerPoint (.pptx) to PDF, Live Watermark & Interactive PDF Redactor (`MarkdownToPdfTool.tsx`, `pptxParser.ts`, `PptxToPdfTool.tsx`, `WatermarkNumbersTool.tsx`, `PdfRedactorTool.tsx`)
+
+### Problem
+- **Markdown / Text → PDF** lacked quick formatting controls, document themes, file import, templates, page-size/margin settings, and styled visual export.
+- **PowerPoint (`.pptx`) → PDF** did not exist in the toolkit.
+- **Watermark & Page Numbers** lacked live preview, anchor placement, tiled grids, logo watermarks, numbering templates, skip-cover support, and page-range scoping, and rotated text off-center.
+- **PDF Redactor** cleared redaction boxes when switching pages (`setBoxes([])`), lacked box selection/move/delete/undo, had no auto-search for emails/phones/keywords, and offered no blackout/whiteout/pixelate or metadata scrub controls.
+
+### How We Fixed It & What Was Built
+- **Markdown Studio (`MarkdownToPdfTool.tsx`)**: Added starter templates, `.md`/`.txt` import, cursor-aware formatting buttons, `+ Page Break`, 4 paper themes, `Split`/`Write`/`Paper` views, word/read-time stats, Vector vs Styled Visual export, Download Again, `.MD`/`.HTML` downloads, and PDF tool handoffs.
+- **PowerPoint → PDF (`pptxParser.ts`, `PptxToPdfTool.tsx`)**: Added OOXML parser + slide deck studio with slide skip/restore, speaker-notes lightbox, **Full Slides (2x)**, **2-Up Handouts with Speaker Notes**, **4-Up**, **6-Up**, and **Vector Text PDF**, plus `pptx` detection in `OverviewDirectory.tsx`.
+- **Watermark & Page Numbers (`WatermarkNumbersTool.tsx`)**: Added real-time page overlay preview synced to center-pivot PDF rotation math, single/tiled/logo watermarks, 9-point anchor grid, numbering styles (`Page X of Y`, `X / Y`, Roman, Custom), running side note, skip-cover toggle, page filter scope, and chunked progress.
+- **PDF Redactor (`PdfRedactorTool.tsx`)**: Saved normalized redaction boxes per page with thumbnail navigator, live draft boxes, Move/Delete box tool + 25-step Undo, cross-page regex/phrase **Auto-Redact** (including **Auto Emails** & **Auto Phones** across split PDF text runs), **Blackout/Whiteout/Pixelate** masks, high-DPI permanent pixel flattening, and metadata scrubbing.
+
+---
+
 ## Summary of Files Added & Modified
 
-- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/context/ToolHandoffContext.tsx`, `src/data/toolsRegistry.ts`, `src/types/tool.ts`, `src/tools/pdf/PdfToolkit.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `CHANGELOG.md`, `public/changelog.html`, `FIXES.md`
+- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/context/ToolHandoffContext.tsx`, `src/data/toolsRegistry.ts`, `src/types/tool.ts`, `src/tools/pdf/PdfToolkit.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `ROADMAP.md`, `CHANGELOG.md`, `public/changelog.html`, `FIXES.md`
 - **Added**:
   - `src/tools/pdf/pdfThumb.ts`
   - `src/tools/pdf/MergePdfTool.tsx`
@@ -169,10 +185,15 @@ This document summarizes every issue identified across the **Velocity** PDF tool
   - `src/tools/pdf/docxEnhancer.ts`
   - `src/tools/pdf/WordToPdfTool.tsx`
   - `src/tools/pdf/ExcelToPdfTool.tsx`
+  - `src/tools/pdf/MarkdownToPdfTool.tsx`
+  - `src/tools/pdf/pptxParser.ts`
+  - `src/tools/pdf/PptxToPdfTool.tsx`
   - `src/tools/pdf/imagePdfHelpers.ts`
   - `src/tools/pdf/ImageCropModal.tsx`
   - `src/tools/pdf/ImagesToPdfTool.tsx`
   - `src/tools/pdf/PdfToImagesTool.tsx`
+  - `src/tools/pdf/WatermarkNumbersTool.tsx`
+  - `src/tools/pdf/PdfRedactorTool.tsx`
   - `src/tools/pdf/richDocxBuilder.ts`
   - `src/tools/pdf/PdfToWordTool.tsx`
   - `ROADMAP.md`

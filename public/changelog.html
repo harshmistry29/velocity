@@ -276,6 +276,34 @@
     <script>
       const CHANGELOG_ENTRIES = [
         {
+          version: 'v1.10.0',
+          date: '2026-12-11',
+          category: 'PDF Studio Suite',
+          tagType: 'feat',
+          tagLabel: '4 Major Tools',
+          title: 'PowerPoint to PDF + Markdown, Watermark & PDF Redactor Studios',
+          problem:
+            'PowerPoint conversion was missing; Markdown-to-PDF lacked themes and formatting tools; Watermark lacked WYSIWYG positioning, tiling & logos; PDF Redactor cleared boxes on page navigation and lacked auto-search.',
+          solution:
+            'Added PowerPoint OOXML slide parser + studio (full slides, 2/4/6-up handouts with speaker notes), rebuilt Markdown Studio (4 themes, toolbar, Dual engines), built live WYSIWYG Watermark & Page Numbers Studio, and built multi-page Auto-Redact PDF Studio.',
+          highlights: [
+            'PowerPoint (.pptx) → PDF renders theme backgrounds, master placeholders, grouped shapes, tables, images & speaker notes into full slides or printable handouts.',
+            'Markdown → PDF adds Clean Paper/Cobalt/Editorial/Emerald themes, .md/.txt import, formatting toolbar, and Styled Visual vs Vector export.',
+            'Watermark & Page Numbers adds real-time page preview, 9-point anchor, tiled text, PNG logo support, Roman/custom numbering & skip-cover toggle.',
+            'PDF Redactor persists boxes across pages, auto-marks Emails/Phones/Words across all pages, and burns Solid/Whiteout/Pixelate masks permanently.',
+          ],
+          files: [
+            'src/tools/pdf/PptxToPdfTool.tsx',
+            'src/tools/pdf/pptxParser.ts',
+            'src/tools/pdf/MarkdownToPdfTool.tsx',
+            'src/tools/pdf/WatermarkNumbersTool.tsx',
+            'src/tools/pdf/PdfRedactorTool.tsx',
+            'src/tools/pdf/PdfToolkit.tsx',
+            'src/data/toolsRegistry.ts',
+            'src/components/OverviewDirectory.tsx',
+          ],
+        },
+        {
           version: 'v1.9.0',
           date: '2026-12-11',
           category: 'Images ↔ PDF Studios',

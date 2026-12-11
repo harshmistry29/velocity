@@ -4,6 +4,21 @@ All notable improvements, bug fixes, and architectural upgrades to **Velocity** 
 
 ---
 
+## [v1.10.0] — 2026-12-11 — PowerPoint to PDF, Markdown Studio, WYSIWYG Watermark & Visual PDF Redactor
+
+### Added & Upgraded
+- **PowerPoint (`.pptx`) → PDF (`src/tools/pdf/pptxParser.ts`, `src/tools/pdf/PptxToPdfTool.tsx`, `src/tools/pdf/toolsRegistry.ts`, `src/components/OverviewDirectory.tsx`)**:
+  - New 100% local OOXML slide parser (`JSZip` + `DOMParser`) supporting slide backgrounds (solid, linear gradients, images), placeholder box/font inheritance from `slideLayout` & `slideMaster`, grouped shapes, connectors, images with crop rects, tables, and extracted speaker notes.
+  - Export **Full Slides (2x HD)**, **Study Handouts (`2 Slides + Speaker Notes`, `4-Up`, `6-Up`)**, or **Vector Text PDF**, with slide skip/restore cards, zoom inspector, and tool handoffs.
+- **Markdown / Text → PDF Studio (`src/tools/pdf/MarkdownToPdfTool.tsx`)**:
+  - Added `.md`/`.txt` import, starter templates (`Project Spec`, `Meeting Notes`, `Cheat Sheet`), formatting toolbar (`H1`/`H2`/Bold/Italic/Code/Quote/Lists/Table/Divider/`+ Page Break`), 4 live paper themes (`Clean Paper`, `Modern Cobalt`, `Editorial Serif`, `Emerald Docs`), `Split`/`Write`/`Paper` views, word/read-time stats, and both **Selectable Vector PDF** and **Styled Paper Visual PDF** export engines.
+- **Watermark & Page Numbers Studio (`src/tools/pdf/WatermarkNumbersTool.tsx`)**:
+  - Live WYSIWYG page overlay synced to exact center-rotated PDF trigonometry; supports **Positioned Text**, **Tiled Grid**, and **Uploaded Logo PNG/JPG** watermarks, 9-point anchor grid, angle/opacity/color/font sliders, custom running header/footer notes, flexible page-numbering templates (`Page X of Y`, `X/Y`, Roman, custom), skip-cover-page toggle, page filters (`All`/`Odd`/`Even`/Range), progress bar, and tool handoffs.
+- **PDF Redactor Studio (`src/tools/pdf/PdfRedactorTool.tsx`)**:
+  - Persistent multi-page redaction state (`Map` by page) with page thumbnail strip & per-page box count badges, interactive drag-draw & Move/Delete overlay, **Auto-Redact Search** (custom keyword + 1-click **Auto Emails** & **Auto Phones** via PDF.js line-merged transforms), **Solid Blackout** (with optional label), **Whiteout**, and **Mosaic Pixelate** masks, high-DPI permanent pixel burn-in, optional metadata scrubbing, 25-step Undo, and tool handoffs.
+
+---
+
 ## [v1.9.0] — 2026-12-11 — Flagship Images-to-PDF Studio & PDF-to-Images Extractor Studio
 
 ### Added
