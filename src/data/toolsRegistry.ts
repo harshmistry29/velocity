@@ -26,8 +26,9 @@ export const TOOLS_MANIFEST: ToolManifestItem[] = [
   { id: 'pdf-form-filler', name: 'PDF Form Filler', description: 'Inspect, fill interactive AcroForm fields & flatten PDFs.', category: 'pdf', keywords: ['form', 'fill', 'acroform', 'flatten', 'pdf'], comingSoon: true, comingSoonNote: 'Planned upgrade: live visual page form filling, dropdowns & XFA fallback.' },
   { id: 'pdf-repair-inspect', name: 'PDF Repair & Inspector', description: 'Re-serialize broken PDFs, edit metadata & inspect page sizes.', category: 'pdf', keywords: ['repair', 'recover', 'inspect', 'metadata', 'pdf'], comingSoon: true, comingSoonNote: 'Planned upgrade: deeper XRef recovery and stream inspection.' },
 
-  /* 2. Image & Photo Toolkit (12) */
-  { id: 'image-compressor', name: 'Image Compressor', description: 'Compress JPG/WebP photos with live savings & batch ZIP.', category: 'image', keywords: ['compress', 'photo', 'reduce', 'optimize', 'image'], popular: true, nextTools: ['images-to-pdf'] },
+  /* 2. Image & Photo Toolkit (13) */
+  { id: 'image-editor', name: 'All-in-One Image Editor', description: 'Pro photo studio: crop, straighten, exposure/color/HSL, 14 filters, draw, arrows, blur, text, logos & frames.', category: 'image', keywords: ['editor', 'photo editor', 'filter', 'crop', 'draw', 'text', 'adjust', 'photoshop', 'retouch', 'image'], popular: true, nextTools: ['images-to-pdf', 'image-compressor'] },
+  { id: 'image-compressor', name: 'Image Compressor', description: 'Compress JPG/WebP photos with live savings & batch ZIP.', category: 'image', keywords: ['compress', 'photo', 'reduce', 'optimize', 'image'], popular: true, nextTools: ['images-to-pdf', 'image-editor'] },
   { id: 'image-resizer', name: 'Image Resizer', description: 'Resize images to exact pixels or percentages with aspect lock.', category: 'image', keywords: ['resize', 'dimensions', 'scale', 'width', 'height'], popular: true },
   { id: 'image-cropper', name: 'Image Cropper', description: 'Crop photos with 1:1, 16:9, 4:5 presets or custom pixel box.', category: 'image', keywords: ['crop', 'trim', 'cut', 'aspect'] },
   { id: 'image-converter', name: 'Image Format Converter', description: 'Batch convert JPG ↔ PNG ↔ WebP & SVG-to-PNG locally.', category: 'image', keywords: ['jpg', 'png', 'webp', 'svg', 'convert'], popular: true, nextTools: ['image-compressor', 'images-to-pdf'] },

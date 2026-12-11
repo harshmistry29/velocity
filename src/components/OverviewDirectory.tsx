@@ -41,6 +41,7 @@ const ESSENTIAL_IDS = [
   'word-to-pdf',
   'pdf-to-word',
   'images-to-pdf',
+  'image-editor',
   'image-compressor',
   'scoopy-screenshot',
   'invoice-generator',
@@ -51,7 +52,7 @@ const ESSENTIAL_IDS = [
 const ROLE_PACKS = [
   { id: 'student', label: 'Student', icon: GraduationCap, color: 'var(--cat-calculators)', tools: ['attendance-calc', 'cgpa-calc', 'notes-manager', 'merge-pdf', 'images-to-pdf'] },
   { id: 'office', label: 'Office & Client', icon: Briefcase, color: 'var(--cat-business)', tools: ['merge-pdf', 'word-to-pdf', 'pptx-to-pdf', 'compress-pdf', 'pdf-protect'] },
-  { id: 'creator', label: 'Creator & Photo', icon: Sparkles, color: 'var(--cat-creator)', tools: ['scoopy-screenshot', 'passport-photo', 'business-card', 'certificate-maker', 'id-card-maker'] },
+  { id: 'creator', label: 'Creator & Photo', icon: Sparkles, color: 'var(--cat-creator)', tools: ['image-editor', 'scoopy-screenshot', 'passport-photo', 'business-card', 'certificate-maker'] },
 ];
 
 function detectRoute(file: File): { label: string; ids: string[] } {
@@ -60,7 +61,7 @@ function detectRoute(file: File): { label: string; ids: string[] } {
     return { label: 'PDF detected', ids: ['merge-pdf', 'compress-pdf', 'organize-pdf', 'split-pdf', 'pdf-to-word', 'pdf-to-images', 'pdf-protect'] };
   }
   if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|svg|gif)$/.test(n)) {
-    return { label: 'Image detected', ids: ['image-compressor', 'scoopy-screenshot', 'image-resizer', 'passport-photo', 'privacy-blur', 'images-to-pdf'] };
+    return { label: 'Image detected', ids: ['image-editor', 'image-compressor', 'scoopy-screenshot', 'image-resizer', 'passport-photo', 'images-to-pdf'] };
   }
   if (n.endsWith('.docx')) return { label: 'Word document', ids: ['word-to-pdf', 'zip-unzip', 'file-type-detector'] };
   if (n.endsWith('.pptx')) return { label: 'PowerPoint deck', ids: ['pptx-to-pdf', 'zip-unzip', 'file-type-detector'] };

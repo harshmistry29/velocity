@@ -4,6 +4,18 @@ All notable improvements, bug fixes, and architectural upgrades to **Velocity** 
 
 ---
 
+## [v1.11.0] — 2026-12-12 — All-in-One Image Editor Studio (`image-editor`)
+
+### Added
+- **All-in-One Image Editor Studio (`src/tools/image/ImageEditorTool.tsx`, `src/tools/image/imageEditorEngine.ts`, `src/tools/image/ImageToolkit.tsx`, `src/data/toolsRegistry.ts`)**:
+  - **Transform, Crop & Resize**: Interactive 8-handle crop box with `Free`/`1:1`/`4:5`/`16:9`/`4:3`/`9:16` presets, `-90°/+90°` rotate, `-45°..+45°` tilt straighten with auto edge fill, flips, rounded corners, and locked/free pixel resize (`50%`, `75%`, custom W×H).
+  - **Light, Color & Detail Sliders**: 15 real-time non-destructive adjustments (Exposure, Brightness, Contrast, Highlights, Shadows, Saturation, Vibrance, Temperature, Tint, Hue, Sharpen, Blur, Vignette, Matte Fade, Film Grain) plus **Auto Enhance**.
+  - **14 Filters with Live Thumbnails**: Generates preview tiles directly from the loaded photo (`Auto Punch`, `Vivid`, `Warm`, `Cool`, `Vintage 70s`, `Matte`, `B&W`, `Noir`, `Sepia`, `Neon Split`, `Pastel`, `Doc Clean`, `HDR`) with adjustable blend strength.
+  - **Draw, Shapes, Redact & Stickers**: Freehand pen, highlighter, pointer arrows, lines, rectangle/filled/ellipse shapes, mosaic pixelate blur brush, draggable multi-line text overlays (with font/bold/italic/pill bg/shadow/rotation), emoji stickers, and PNG logo overlay.
+  - **Frames, Compare & Export**: Border padding, aspect-ratio canvas padding (`1:1`, `4:5`, `16:9`, `9:16`, `4:3`) with blurred photo/gradient/matte backdrops & drop shadow, interactive Split Before/After slider + Hold Original button, Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), PNG/JPG/WebP export, Clipboard copy, and 1-click **To Images-to-PDF** / **PDF-to-Images → Edit** handoffs.
+
+---
+
 ## [v1.10.0] — 2026-12-11 — PowerPoint to PDF, Markdown Studio, WYSIWYG Watermark & Visual PDF Redactor
 
 ### Added & Upgraded

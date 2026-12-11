@@ -5,6 +5,7 @@ import { createWorker } from 'tesseract.js';
 import { Copy, Download, Loader2, Trash2 } from 'lucide-react';
 import { Dropzone } from '../../components/Dropzone';
 import { CopyButton, Panel, PrimaryButton } from '../../components/UiPrimitives';
+import { ImageEditorTool } from './ImageEditorTool';
 import {
   canvasToBlob,
   downloadBlob,
@@ -778,6 +779,7 @@ const GridFaviconTool: React.FC = () => {
 
 export default function ImageToolkit({ toolId }: { toolId: string }) {
   switch (toolId) {
+    case 'image-editor': return <ImageEditorTool />;
     case 'image-compressor': return <ImageCompressor />;
     case 'image-resizer': return <ImageResizer />;
     case 'image-cropper': return <ImageCropper />;

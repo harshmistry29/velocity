@@ -30,7 +30,8 @@
 
 ---
 
-### 2. Image & Photo Toolkit *(Next After PDF Section)*
+### 2. Image & Photo Toolkit *(Active Next Phase)*
+- [x] **All-in-One Image Editor (`image-editor`)** (`ImageEditorTool.tsx`, `imageEditorEngine.ts`) — Crop/straighten/rotate/resize, Exposure/Highlights/Shadows/Color/HSL/Sharpen/Vignette/Fade/Grain sliders, 14 filter presets with strength blend, pen/highlighter/arrows/shapes/pixelate blur, draggable text & logo/emoji layers, aspect backdrops & Before/After split compare.
 - [ ] **Passport & Visa Photo Maker** — Interactive face-crop box with head-height guide + custom country dimensions.
 - [ ] **Privacy Blur Tool** — Undo stack, Gaussian blur vs. pixelate mode, multi-image batch queue.
 - [ ] **Scoopy Screenshot Studio** — Social aspect ratio presets (16:9, 4:5, 1:1), custom backgrounds, logo watermark.

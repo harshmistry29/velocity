@@ -276,6 +276,30 @@
     <script>
       const CHANGELOG_ENTRIES = [
         {
+          version: 'v1.11.0',
+          date: '2026-12-12',
+          category: 'Image Studio',
+          tagType: 'feat',
+          tagLabel: 'New Flagship Tool',
+          title: 'All-in-One Image Editor Studio (Crop, Color/HSL, 14 Filters, Draw, Text & Frames)',
+          problem:
+            'Users lacked a unified full-featured image editor combining crop, straighten, exposure/color sliders, visual filters, drawing/annotations, blur redaction, text/logo overlays, and aspect frames.',
+          solution:
+            'Built ImageEditorTool + imageEditorEngine with a 6-tab interactive studio, normalized vector overlays that scale cleanly to full export resolution, Split Before/After compare, Undo/Redo, and direct PDF handoffs.',
+          highlights: [
+            '15 light/color/detail adjustments (Exposure, Highlights, Shadows, Vibrance, Temp/Tint, Hue, Sharpen, Vignette, Matte Fade, Grain) + Auto Enhance.',
+            '14 filter presets with live photo thumbnail previews & strength slider.',
+            'Freehand pen, highlighter, arrows, rectangles, ellipses, mosaic privacy blur, draggable text layers, emoji stickers, PNG watermark overlays & blurred aspect frames.',
+          ],
+          files: [
+            'src/tools/image/ImageEditorTool.tsx',
+            'src/tools/image/imageEditorEngine.ts',
+            'src/tools/image/ImageToolkit.tsx',
+            'src/data/toolsRegistry.ts',
+            'src/tools/pdf/PdfToImagesTool.tsx',
+          ],
+        },
+        {
           version: 'v1.10.0',
           date: '2026-12-11',
           category: 'PDF Studio Suite',

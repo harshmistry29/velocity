@@ -169,10 +169,23 @@ This document summarizes every issue identified across the **Velocity** PDF tool
 
 ---
 
+## 11. All-in-One Image Editor Studio (`ImageEditorTool.tsx`, `imageEditorEngine.ts`)
+
+### Problem
+- The Image & Photo section previously split basic single actions (resize, crop, blur, enhance) across tiny disconnected panels without a unified interactive photo studio supporting layered text, drawing, color grading, filter thumbnails, frames, undo/redo, and split compare.
+
+### How We Built It
+- **Canvas Rendering Pipeline (`src/tools/image/imageEditorEngine.ts`)**: Normalized `[0..1]` coordinate engine pairing 60fps interactive preview rendering with full-resolution native exports across transform/crop/straighten, 15 light/color/detail adjustments, 14 blendable color grades, vector annotations & mosaic pixelate redaction, draggable text/sticker/logo layers, rounded corners, and blurred/gradient/aspect-padded frames.
+- **Studio Workspace (`src/tools/image/ImageEditorTool.tsx`)**: Added 6 studio tool tabs, Undo/Redo stacks (`Ctrl+Z`/`Ctrl+Y`), Hold Original + interactive Before/After Split Compare slider, Clipboard PNG copy, PNG/JPG/WebP export, and bidirectional handoffs with **PDF to Images** and **Images to PDF**.
+
+---
+
 ## Summary of Files Added & Modified
 
-- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/context/ToolHandoffContext.tsx`, `src/data/toolsRegistry.ts`, `src/types/tool.ts`, `src/tools/pdf/PdfToolkit.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `ROADMAP.md`, `CHANGELOG.md`, `public/changelog.html`, `FIXES.md`
+- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/context/ToolHandoffContext.tsx`, `src/data/toolsRegistry.ts`, `src/types/tool.ts`, `src/tools/pdf/PdfToolkit.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `src/tools/pdf/PdfToImagesTool.tsx`, `src/tools/image/ImageToolkit.tsx`, `ROADMAP.md`, `CHANGELOG.md`, `public/changelog.html`, `FIXES.md`
 - **Added**:
+  - `src/tools/image/imageEditorEngine.ts`
+  - `src/tools/image/ImageEditorTool.tsx`
   - `src/tools/pdf/pdfThumb.ts`
   - `src/tools/pdf/MergePdfTool.tsx`
   - `src/tools/pdf/CompressPdfTool.tsx`

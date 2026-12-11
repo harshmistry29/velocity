@@ -1050,14 +1050,25 @@ export const PdfToImagesTool: React.FC = () => {
 
                       <div className="flex items-center gap-1">
                         {renderedOut && (
-                          <button
-                            type="button"
-                            onClick={() => downloadBlob(renderedOut.blob, outName)}
-                            title={`Download ${outName} (${formatBytes(renderedOut.blob.size)})`}
-                            className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-1 text-[10.5px] font-extrabold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
-                          >
-                            <Download className="h-3 w-3" /> {formatBytes(renderedOut.blob.size)}
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handoffFile(renderedOut.file, 'image-editor')}
+                              title="Edit this page image in Image Editor Studio"
+                              style={{ backgroundColor: 'var(--bg-muted)' }}
+                              className="rounded px-1.5 py-1 text-[10.5px] font-bold hover:text-[var(--accent)]"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => downloadBlob(renderedOut.blob, outName)}
+                              title={`Download ${outName} (${formatBytes(renderedOut.blob.size)})`}
+                              className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-1 text-[10.5px] font-extrabold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
+                            >
+                              <Download className="h-3 w-3" /> {formatBytes(renderedOut.blob.size)}
+                            </button>
+                          </>
                         )}
                         <button
                           type="button"
