@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Velocity Studio — Changelog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-page: #f7f4ec;
+        --bg-card: #fffdf8;
+        --bg-muted: #ebe6d9;
+        --text-main: #1d1b18;
+        --text-muted: #666157;
+        --border: rgba(29, 27, 24, 0.16);
+        --border-strong: rgba(29, 27, 24, 0.34);
+        --accent: #2563eb;
+        --accent-fg: #ffffff;
+        --shadow: 0 4px 14px rgba(29, 27, 24, 0.08);
+      }
+      html.dark {
+        --bg-page: #09090b;
+        --bg-card: #131318;
+        --bg-muted: #1c1c23;
+        --text-main: #fafafa;
+        --text-muted: #a1a1aa;
+        --border: #27272a;
+        --border-strong: #3f3f46;
+        --accent: #facc15;
+        --accent-fg: #09090b;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-page);
+        background-image: radial-gradient(rgba(125, 125, 125, 0.14) 1px, transparent 1px);
+        background-size: 24px 24px;
+        color: var(--text-main);
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 28px 18px 64px;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg-card);
+        box-shadow: var(--shadow);
+        margin-bottom: 22px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .brand span {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn {
+        cursor: pointer;
+        border: 1.5px solid var(--border);
+        background: var(--bg-muted);
+        color: var(--text-main);
+        border-radius: 10px;
+        padding: 7px 13px;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 120ms ease, border-color 120ms ease;
+      }
+      .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+      .btn-accent {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--border-strong);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        cursor: pointer;
+        border: 1.5px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-main);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .chip.active {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--border-strong);
+      }
+      .search {
+        border: 1.5px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-main);
+        border-radius: 10px;
+        padding: 7px 12px;
+        font-family: inherit;
+        font-size: 0.8rem;
+        min-width: 230px;
+        outline: none;
+      }
+      .search:focus { border-color: var(--accent); }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .card {
+        background: var(--bg-card);
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 20px;
+        box-shadow: var(--shadow);
+      }
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 12px;
+      }
+      .ver-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 7px;
+        padding: 2px 9px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        font-family: ui-monospace, SFMono-Regular, monospace;
+      }
+      .badge-ver { background: var(--accent); color: var(--accent-fg); }
+      .badge-fix { background: rgba(244, 63, 94, 0.14); color: #e11d48; }
+      .badge-feat { background: rgba(16, 185, 129, 0.14); color: #059669; }
+      .badge-ui { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
+      html.dark .badge-fix { color: #fb7185; }
+      html.dark .badge-feat { color: #34d399; }
+      html.dark .badge-ui { color: #60a5fa; }
+      .card-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 900;
+      }
+      .date {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        font-weight: 700;
+      }
+      .split-cols {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        margin-bottom: 12px;
+      }
+      .box {
+        background: var(--bg-muted);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 11px 13px;
+        font-size: 0.82rem;
+      }
+      .box-label {
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+      ul.items {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 0.83rem;
+      }
+      ul.items li { margin: 4px 0; }
+      .files {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .file-pill {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 0.7rem;
+        background: var(--bg-muted);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px 8px;
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="8" fill="#121215" stroke="rgba(128,128,128,0.4)" stroke-width="1.5" />
+            <path d="M17.5 8.5H24.5L19.5 16.5H14.5L17.5 8.5Z" fill="#60a5fa" />
+            <path d="M7.5 8.5L14.2 23.5L23.5 8.5" stroke="#facc15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <h1>Velocity Studio — Changelog</h1>
+            <span>Release history, bug fixes & feature upgrades</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="themeBtn" type="button">Toggle Theme</button>
+          <a class="btn btn-accent" href="./">← Back to Studio</a>
+        </div>
+      </header>
+
+      <div class="controls">
+        <div class="chips" id="filterChips"></div>
+        <input class="search" id="searchInput" type="search" placeholder="Filter updates, fixes, or files..." />
+      </div>
+
+      <main class="grid" id="cardsRoot"></main>
+    </div>
+
+    <script>
+      const CHANGELOG_ENTRIES = [
+        {
+          version: 'v1.6.0',
+          date: '2026-12-11',
+          category: 'Word to PDF',
+          tagType: 'feat',
+          tagLabel: 'Hybrid Engine',
+          title: 'Hybrid docx-preview Word-to-PDF (Exact Visual + Selectable Vector PDF)',
+          problem:
+            'Mammoth HTML conversion stripped exact Word font sizes, colors, cell shading, section border lines, merged table cells, floating layouts, headers, and footers.',
+          solution:
+            'Integrated docx-preview for paginated Word rendering with Exact Visual PDF (2x page capture via html-to-image), Selectable Vector PDF (computed CSS style walker), and Native Print PDF.',
+          highlights: [
+            'Renders real paginated Word sheets including headers, footers, footnotes, borders, colors, and table shading.',
+            'Exact Visual Layout mode preserves 95%+ of the original Word appearance, custom fonts, and non-Latin scripts.',
+            'Selectable Vector mode reads computed CSS sizes, colors, border lines, list markers, and colSpans into copyable PDF text.',
+            'Added Changelog shortcut in TopNavbar and prepared .gitignore for GitHub.',
+          ],
+          files: [
+            'src/tools/pdf/WordToPdfTool.tsx',
+            'src/tools/pdf/richPdfBuilder.ts',
+            'src/components/TopNavbar.tsx',
+            'public/changelog.html',
+            'CHANGELOG.md',
+            '.gitignore',
+          ],
+        },
+        {
+          version: 'v1.5.0',
+          date: '2026-12-11',
+          category: 'Converters & Split',
+          tagType: 'feat',
+          tagLabel: 'Major Upgrade',
+          title: 'Format-Preserving Converters & Split Batch Chapter Renaming',
+          problem:
+            'Word-to-PDF and PDF-to-Word stripped headings, bold/italic, tables, lists, and images into plain text. Split PDF lacked batch renaming for book chapters.',
+          solution:
+            'Built a styled HTML-to-Vector PDF layout engine and a structured PDF-to-DOCX engine (Editable Layout + Exact Visual modes), upgraded Excel/Markdown PDF converters, and added 1-click Chapter/Part batch renaming before & after splitting.',
+          highlights: [
+            'Word (.docx) → PDF preserves headings, bold/italic/underline, alignment, lists, bordered tables, page breaks & embedded images + Native Print fallback.',
+            'PDF → Word (.docx) reconstructs headings, font styles, alignment, lists & multi-column tables, plus a 2x Exact Visual Layout option.',
+            'Excel ↔ PDF renders multi-sheet bordered tables with shaded headers; PDF ↔ Markdown emits/renders headings, lists, and GFM tables.',
+            'Split PDF now includes 1-click "Chapter-1..", "Part-1..", custom prefix batch naming, and post-split inline renaming that auto-rebuilds the ZIP.',
+          ],
+          files: [
+            'src/tools/pdf/richPdfBuilder.ts',
+            'src/tools/pdf/WordToPdfTool.tsx',
+            'src/tools/pdf/richDocxBuilder.ts',
+            'src/tools/pdf/PdfToWordTool.tsx',
+            'src/tools/pdf/SplitPdfTool.tsx',
+            'src/tools/pdf/PdfToolkit.tsx',
+            'FIXES.md',
+          ],
+        },
+        {
+          version: 'v1.4.0',
+          date: '2026-12-11',
+          category: 'Split PDF',
+          tagType: 'feat',
+          tagLabel: 'Feature',
+          title: 'Visual Split PDF Studio (Scissor Cuts & Color-Coded Parts)',
+          problem:
+            'Split PDF only offered two basic radio buttons and a raw range field with no visual page tracking or multi-part output preview.',
+          solution:
+            'Built a visual thumbnail workspace with 4 split modes, color-coded cut dividers, high-res page inspection, and per-part direct tool handoffs.',
+          highlights: [
+            '4 modes: Visual Cut Points (✂ scissors between pages), Pick & Extract Pages, Every N Pages chunks, and Custom Ranges.',
+            'Live color-coded part badges and split plan strip showing exact page ranges per output file.',
+            'High-res page zoom modal with Prev/Next stepping and inline cut toggle.',
+            'Outputs bundle as ZIP while keeping individual part Save + Send-to-tool buttons.',
+          ],
+          files: ['src/tools/pdf/SplitPdfTool.tsx', 'src/tools/pdf/PdfToolkit.tsx', 'src/data/toolsRegistry.ts'],
+        },
+        {
+          version: 'v1.3.0',
+          date: '2026-12-11',
+          category: 'Organize PDF',
+          tagType: 'fix',
+          tagLabel: 'Fix + Overhaul',
+          title: 'Visual Organize PDF: FLIP Sliding Drag-and-Drop, In-Place Delete, Crop & Resize',
+          problem:
+            'Organize PDF used plain text boxes, broken drag-and-drop without dataTransfer, stuck spinners, jarring immediate deletions, and modals pushed to the middle of long pages by transformed .animate-enter wrappers.',
+          solution:
+            'Fixed .animate-enter CSS and portal-mounted Crop/Resize modals to document.body, added FLIP sliding card animations, in-place Exclude/Restore/Remove cards, interactive visual cropping, and lossless page resizing.',
+          highlights: [
+            'Fixed modal viewport centering in src/index.css (backwards fill-mode) + React createPortal in CropModal & ResizeModal.',
+            'FLIP sliding animation glides cards cleanly when dragging (with live → P.X insertion beam), nudging arrows, jumping to Page #, or undoing.',
+            'Two-step in-place delete: dustbin turns a card into a dashed Excluded card with explicit Restore & Remove Now buttons.',
+            'Sticky Power Toolbar with Shift+Click multi-select, Extract Selected PDF, + Blank Page, Visual Crop handles, and A4/Letter/Custom Resize.',
+          ],
+          files: [
+            'src/index.css',
+            'src/tools/pdf/OrganizePdfTool.tsx',
+            'src/tools/pdf/organizePdfHelpers.ts',
+            'src/tools/pdf/CropModal.tsx',
+            'src/tools/pdf/ResizeModal.tsx',
+            'src/tools/pdf/pdfThumb.ts',
+          ],
+        },
+        {
+          version: 'v1.2.0',
+          date: '2026-12-11',
+          category: 'Compress PDF',
+          tagType: 'fix',
+          tagLabel: 'Bug Fix',
+          title: 'Smart Zero-Bloat Compress PDF & Clear Selection Flow',
+          problem:
+            'Compressing compact text/vector PDFs rasterized every page to JPEG, inflating file sizes (e.g. 96 KB → 125 KB shown as "-30% reduction"), while offering no file card or progress feedback.',
+          solution:
+            'Added Smart Auto mode that compares Original vs. Lossless vs. Raster outputs and always keeps the smallest valid PDF, paired with visual file cards and 3-step live progress.',
+          highlights: [
+            '6 compression presets: Smart Auto, Lossless Text, Balanced, Strong Shrink, Extreme, and Custom sliders.',
+            'Never inflates compact text PDFs—keeps lossless crisp text and explains why when rasterization would bloat size.',
+            'Shows Selected File card(s) with Page 1 thumbnail, Before/After comparison cards, batch ZIP, and 1-click next-tool handoffs.',
+          ],
+          files: ['src/tools/pdf/CompressPdfTool.tsx', 'src/tools/pdf/pdfThumb.ts'],
+        },
+        {
+          version: 'v1.1.0',
+          date: '2026-12-11',
+          category: 'Merge & Brand',
+          tagType: 'ui',
+          tagLabel: 'UI + Architecture',
+          title: 'New Velocity Logo, Merge PDF Card UI & 1-Click Tool Handoff',
+          problem:
+            'Old logo used undefined CSS ink tokens and four generic squares; Merge PDF used plain rows, froze silently on large PDFs, and could not pass merged PDFs directly into other tools.',
+          solution:
+            'Redesigned the Velocity SVG logo & favicon, built a rich Merge PDF thumbnail queue with chunked progress and download confirmation, and created ToolHandoffContext.',
+          highlights: [
+            'New gradient squircle Velocity emblem with theme-aware text variables.',
+            'Merge PDF card grid with Page 1 previews, drag reordering, custom filename, 3-stage progress bar, and Download Again.',
+            'ToolHandoffContext transfers generated PDFs directly into Compress, Word, Watermark, Protect, Organize, or Split.',
+          ],
+          files: [
+            'src/components/VelocityLogo.tsx',
+            'index.html',
+            'src/context/ToolHandoffContext.tsx',
+            'src/tools/pdf/MergePdfTool.tsx',
+            'src/App.tsx',
+          ],
+        },
+      ];
+
+      const categories = ['All', ...new Set(CHANGELOG_ENTRIES.map((e) => e.category))];
+      let activeCategory = 'All';
+      let query = '';
+
+      const chipsEl = document.getElementById('filterChips');
+      const rootEl = document.getElementById('cardsRoot');
+      const searchEl = document.getElementById('searchInput');
+      const themeBtn = document.getElementById('themeBtn');
+
+      if (localStorage.getItem('velocity-theme-v2') === 'midnight') {
+        document.documentElement.classList.add('dark');
+      }
+
+      themeBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      function renderChips() {
+        chipsEl.innerHTML = '';
+        categories.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (activeCategory === cat ? ' active' : '');
+          btn.textContent = cat;
+          btn.onclick = () => {
+            activeCategory = cat;
+            renderChips();
+            renderCards();
+          };
+          chipsEl.appendChild(btn);
+        });
+      }
+
+      function esc(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderCards() {
+        const q = query.trim().toLowerCase();
+        const filtered = CHANGELOG_ENTRIES.filter((entry) => {
+          if (activeCategory !== 'All' && entry.category !== activeCategory) return false;
+          if (!q) return true;
+          const hay = [
+            entry.version,
+            entry.category,
+            entry.title,
+            entry.problem,
+            entry.solution,
+            ...entry.highlights,
+            ...entry.files,
+          ]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          rootEl.innerHTML = '<div class="card">No changelog entries match your filter.</div>';
+          return;
+        }
+
+        rootEl.innerHTML = filtered
+          .map((e) => {
+            const tagCls =
+              e.tagType === 'fix' ? 'badge-fix' : e.tagType === 'ui' ? 'badge-ui' : 'badge-feat';
+            return `
+            <article class="card">
+              <div class="card-head">
+                <div class="ver-row">
+                  <span class="badge badge-ver">${esc(e.version)}</span>
+                  <span class="badge ${tagCls}">${esc(e.tagLabel)}</span>
+                  <h2 class="card-title">${esc(e.title)}</h2>
+                </div>
+                <span class="date">${esc(e.date)}</span>
+              </div>
+              <div class="split-cols">
+                <div class="box">
+                  <div class="box-label">Problem</div>
+                  <div>${esc(e.problem)}</div>
+                </div>
+                <div class="box">
+                  <div class="box-label">What We Built / Fixed</div>
+                  <div>${esc(e.solution)}</div>
+                </div>
+              </div>
+              <ul class="items">
+                ${e.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}
+              </ul>
+              <div class="files">
+                <span class="box-label" style="margin:0 4px 0 0;">Files:</span>
+                ${e.files.map((f) => `<span class="file-pill">${esc(f)}</span>`).join('')}
+              </div>
+            </article>`;
+          })
+          .join('');
+      }
+
+      searchEl.addEventListener('input', (ev) => {
+        query = ev.target.value;
+        renderCards();
+      });
+
+      renderChips();
+      renderCards();
+    </script>
+  </body>
+</html>

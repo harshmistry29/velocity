@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.theme-midnight, .theme-midnight *));
+
+/* ============================================================
+   1. PAPER STUDIO (Warm Cream + Crisp Ink + Cobalt)
+   ============================================================ */
+:root,
+body.theme-paper {
+  color-scheme: light;
+  --bg-page: #f7f4ec;
+  --bg-rail: #efebe0;
+  --bg-card: #fffdf8;
+  --bg-muted: #ebe6d9;
+  --bg-input: #ffffff;
+  --text-main: #1d1b18;
+  --text-muted: #666157;
+  --border-app: rgba(29, 27, 24, 0.16);
+  --border-strong: rgba(29, 27, 24, 0.34);
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+  --shadow-sm: 0 2px 6px rgba(29, 27, 24, 0.06);
+  --shadow-md: 0 10px 28px rgba(29, 27, 24, 0.10);
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --border-w: 1.5px;
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg-pattern: radial-gradient(rgba(29, 27, 24, 0.08) 1px, transparent 1px);
+  --bg-pattern-size: 24px 24px;
+}
+
+/* ============================================================
+   2. MIDNIGHT VOLT (Pitch Black + Electric Yellow)
+   ============================================================ */
+body.theme-midnight {
+  color-scheme: dark;
+  --bg-page: #09090b;
+  --bg-rail: #0e0e12;
+  --bg-card: #131318;
+  --bg-muted: #1c1c23;
+  --bg-input: #18181f;
+  --text-main: #fafafa;
+  --text-muted: #9ca3af;
+  --border-app: #27272a;
+  --border-strong: #3f3f46;
+  --accent: #facc15;
+  --accent-fg: #09090b;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --border-w: 1px;
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg-pattern: radial-gradient(rgba(250, 204, 21, 0.06) 1px, transparent 1px);
+  --bg-pattern-size: 28px 28px;
+}
+
+/* ============================================================
+   3. DOODLE INK (Upgraded Sketchbook + Marker + Hard Offset Shadows)
+   ============================================================ */
+body.theme-doodle {
+  color-scheme: light;
+  --bg-page: #fffbee;
+  --bg-rail: #fef3c7;
+  --bg-card: #ffffff;
+  --bg-muted: #fef9c3;
+  --bg-input: #ffffff;
+  --text-main: #18181b;
+  --text-muted: #52525b;
+  --border-app: #1a1a1a;
+  --border-strong: #1a1a1a;
+  --accent: #ffd33d;
+  --accent-fg: #1a1a1a;
+  --shadow-sm: 3px 3px 0px #1a1a1a;
+  --shadow-md: 6px 6px 0px #1a1a1a;
+  --radius-card: 10px;
+  --radius-btn: 8px;
+  --border-w: 2.5px;
+  --font-display: "Architects Daughter", "Outfit", cursive, sans-serif;
+  --bg-pattern: radial-gradient(rgba(26, 26, 26, 0.14) 1px, transparent 1px);
+  --bg-pattern-size: 20px 20px;
+}
+
+body.theme-doodle h1,
+body.theme-doodle h2,
+body.theme-doodle h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+body.theme-doodle .v-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px #1a1a1a;
+}
+
+body.theme-doodle .v-btn:active:not(:disabled),
+body.theme-doodle .v-btn-accent:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #1a1a1a;
+}
+
+/* Category Tints */
+:root {
+  --cat-pdf: #fda4af;
+  --cat-image: #c4b5fd;
+  --cat-media: #fcd34d;
+  --cat-productivity: #86efac;
+  --cat-business: #93c5fd;
+  --cat-qrtext: #fde047;
+  --cat-calculators: #bef264;
+  --cat-creator: #f9a8d4;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flashInserted {
+  0% {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+  100% {
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+@layer utilities {
+  .animate-enter {
+    animation: riseIn 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .animate-inserted {
+    animation: flashInserted 700ms ease-out;
+  }
+
+  .v-card {
+    background: var(--bg-card);
+    border: var(--border-w) solid var(--border-app);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-main);
+    transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+  }
+
+  .v-card-hover:hover {
+    transform: translate(-1px, -2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .v-btn {
+    border: var(--border-w) solid var(--border-app);
+    border-radius: var(--radius-btn);
+    box-shadow: var(--shadow-sm);
+    transition: transform 110ms ease, box-shadow 110ms ease, background-color 130ms ease, opacity 130ms ease;
+  }
+
+  .v-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .v-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+
+  .v-btn-accent {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border: var(--border-w) solid var(--border-strong);
+    border-radius: var(--radius-btn);
+    box-shadow: var(--shadow-sm);
+    font-weight: 800;
+    transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
+  }
+
+  .v-btn-accent:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
+    filter: brightness(1.03);
+  }
+
+  .v-btn-accent:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-page);
+    background-image: var(--bg-pattern);
+    background-size: var(--bg-pattern-size);
+    color: var(--text-main);
+    font-family: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  main input[type="text"],
+  main input[type="number"],
+  main input[type="password"],
+  main input[type="date"],
+  main input[type="time"],
+  main input:not([type]),
+  main select,
+  main textarea {
+    background-color: var(--bg-input) !important;
+    color: var(--text-main) !important;
+    border: var(--border-w) solid var(--border-app) !important;
+    border-radius: var(--radius-btn);
+    outline: none;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  main input:focus,
+  main select:focus,
+  main textarea:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+  }
+}

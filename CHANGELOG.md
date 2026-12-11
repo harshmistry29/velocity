@@ -1,0 +1,62 @@
+# Changelog — Velocity Studio
+
+All notable improvements, bug fixes, and architectural upgrades to **Velocity** are recorded here (and rendered visually in [public/changelog.html](public/changelog.html)).
+
+---
+
+## [v1.6.0] — 2026-12-11 — Hybrid `docx-preview` Word-to-PDF Engine
+
+### Upgraded
+- **Word (`.docx`) → PDF (`src/tools/pdf/WordToPdfTool.tsx`, `src/tools/pdf/richPdfBuilder.ts`)**: Replaced `mammoth` HTML parsing with a paginated `docx-preview` engine + two direct download modes:
+  - **Exact Visual Layout PDF (`buildExactVisualPdfFromDom`)**: Captures each rendered Word page at 2x resolution via `html-to-image`, preserving horizontal divider lines, font sizes, text colors, table cell shading, merged cells (`colSpan`), headers, footers, floating images, and non-Latin fonts.
+  - **Selectable Vector Text PDF (`buildRichPdfFromRenderedDom`)**: Walks the live `docx-preview` DOM reading computed styles (`fontSize`, `color`, `backgroundColor`, `borderTop/Bottom`, `marginLeft`, `::before` list bullets, `colSpan`) to output copyable vector PDFs.
+  - **Native Print PDF**: Prints the paginated `docx-preview` sheets directly using the browser's vector PDF printer.
+- **Repository Hygiene & Changelog UI**: Added `.gitignore`, `public/changelog.html`, and a Changelog shortcut in `src/components/TopNavbar.tsx`.
+
+---
+
+## [v1.5.0] — 2026-12-11 — Format-Preserving Converters & Split Chapter Renaming
+
+### Added
+- **Word (`.docx`) → PDF (`src/tools/pdf/WordToPdfTool.tsx`, `src/tools/pdf/richPdfBuilder.ts`)**: Preserves headings (`H1`–`H6`), bold/italic/underline/strikethrough, inline code, links, paragraph alignment, lists, bordered tables with shaded headers, page breaks, and embedded images, plus a live paper preview and Native Print PDF fallback.
+- **PDF → Word (`.docx`) (`src/tools/pdf/PdfToWordTool.tsx`, `src/tools/pdf/richDocxBuilder.ts`)**: Layout-aware extraction of headings, font weights, alignment, lists, and multi-column tables into styled `.docx` (`styles.xml`, `<w:tbl>`), plus an **Exact Visual Layout** mode embedding 2x page renders.
+- **Excel/CSV ↔ PDF & Markdown ↔ PDF (`src/tools/pdf/PdfToolkit.tsx`)**: Bordered PDF tables with multi-sheet support, structured `.xlsx`/`.csv` extraction, GFM Markdown tables/headings extraction, and live split-pane Markdown → PDF rendering.
+- **Split PDF Batch Chapter Renaming (`src/tools/pdf/SplitPdfTool.tsx`)**: One-click `Chapter-1..`, `Part-1..`, `Unit-1..`, `Section-1..`, or custom prefix naming across all split parts, plus post-split inline renaming that rebuilds the ZIP automatically.
+- **Engineering Docs (`FIXES.md`, `CHANGELOG.md`, `public/changelog.html`)**: Detailed root-cause fixes report and interactive card-based changelog.
+
+---
+
+## [v1.4.0] — 2026-12-11 — Visual Split PDF Studio
+
+### Added
+- **4 Visual Split Modes (`src/tools/pdf/SplitPdfTool.tsx`)**: Visual Scissor Cut Points (`✂ Cut After P.X`), Pick & Extract Pages, Every N Pages chunks, and Custom Multi-Ranges.
+- **Color-Coded Live Plan & High-Res Inspector**: Thumbnail grid with color-coded part strips, zoom modal (`‹` / `›`), per-part downloads, ZIP bundling, and 1-click tool handoffs.
+
+---
+
+## [v1.3.0] — 2026-12-11 — Visual Organize PDF, Crop & Resize
+
+### Fixed
+- **Fixed Scrolled Modal Backdrop Bug (`src/index.css`, `CropModal.tsx`, `ResizeModal.tsx`)**: Updated `.animate-enter` to `backwards` fill mode (`transform: none` after animation) and portal-mounted modals via `createPortal(..., document.body)`.
+- **Fixed Drag & Drop & Spinner Hang (`src/tools/pdf/OrganizePdfTool.tsx`, `src/tools/pdf/pdfThumb.ts`)**: Added proper `dataTransfer` payloads, child-safe `dragLeave` guards, and clean preview completion handling.
+
+### Added
+- **FLIP Sliding Animations & Insertion Beam**: Cards smoothly glide into place on drop, arrow nudges, position jumps, reverses, and undo; dragging shows a live `→ P.X` insertion beam between cards.
+- **Two-Step In-Place Delete**: Clicking trash marks a card as an in-place dashed **Excluded** card with **Restore** and **Remove Now** buttons (plus 25-step Undo).
+- **Sticky Toolbar, Multi-Select Extract, Crop & Resize**: `Shift+Click` selection, **Extract Selected PDF**, **+ Blank Page**, **CropModal** (interactive handles + margin presets + rotation), and **ResizeModal** (**A4**, **US Letter**, **Legal**, **Match Page 1**, **Custom**).
+
+---
+
+## [v1.2.0] — 2026-12-11 — Smart Compress PDF (Zero-Bloat Engine)
+
+### Fixed
+- **Prevented Size Bloat on Text PDFs (`src/tools/pdf/CompressPdfTool.tsx`)**: Stopped unconditionally rasterizing compact vector PDFs into larger JPEGs; compares Original vs. Lossless vs. Rasterized outputs and automatically keeps the smallest valid PDF.
+- **Clear Selection & Progress Feedback**: Added Selected File cards with Page 1 thumbnails, content hints, 3-step workflow pills, per-page progress bar, Before/After stat cards, and batch ZIP support.
+
+---
+
+## [v1.1.0] — 2026-12-11 — Brand Redesign, Merge PDF & Tool Handoff
+
+### Added
+- **Redesigned Velocity Logo & Favicon (`src/components/VelocityLogo.tsx`, `index.html`)**: Custom gradient **V** + speed-streak emblem with theme-aware text tokens.
+- **Merge PDF Overhaul (`src/tools/pdf/MergePdfTool.tsx`)**: Page 1 thumbnail cards, drag-and-drop card reordering, 3-stage chunked progress bar with **Download Again**, and 1-click post-merge tool handoffs via `src/context/ToolHandoffContext.tsx`.
