@@ -137,11 +137,26 @@ This document summarizes every issue identified across the **Velocity** PDF tool
 
 ---
 
+## 9. Images-to-PDF Studio & PDF-to-Images Extractor Studio (`ImagesToPdfTool.tsx`, `ImageCropModal.tsx`, `imagePdfHelpers.ts`, `PdfToImagesTool.tsx`, `ToolHandoffContext.tsx`)
+
+### Problem
+- **Images to PDF** and **PDF to Images** previously offered only bare dropdowns and a basic filename list: no visual ordering, no cropping or rotation, no document scan cleanup for camera photos, no exclude/restore workflow, no page-frame margin previews, no page-range selection or DPI/WebP/batch naming, and no progress feedback.
+
+### How We Built the Studios
+- **Multi-File Handoffs (`src/context/ToolHandoffContext.tsx`)**: Added `handoffFiles` and `useReceiveHandoffFiles` so rendered images from **PDF to Images** can flow directly into **Images to PDF** in one click.
+- **Flagship Images-to-PDF Studio (`ImagesToPdfTool.tsx`, `ImageCropModal.tsx`, `imagePdfHelpers.ts`)**:
+  - Draggable image cards with insertion beams (`→ #X`), FLIP sliding animation, position jump, duplicate, two-step in-place Exclude/Restore, 25-step Undo, A–Z/Z–A/Reverse sorting, and realistic page-frame previews.
+  - Interactive `ImageCropModal` (`createPortal`) supporting 8-handle crop, aspect-ratio presets (`A4`, `Letter`, `1:1`, `4:3`, `16:9`), rotation/flips, captions, and pixel-level **Auto Scan** & **B&W Doc** paper-whitening filters applied across single, selected, or all images.
+  - Full layout & quality controls (`A4`, `Letter`, `Legal`, `Square`, `Fit Exact Image`; Auto/Portrait/Landscape; Contain/Cover/Natural fit; paper matte theme; frame border; page numbers & captions; Lossless/Balanced/Compact encoding) with chunked progress and PDF tool handoffs.
+- **PDF-to-Images Studio (`PdfToImagesTool.tsx`)**:
+  - Snappy streaming thumbnails on drop, multi-select & range picker, two-step Exclude/Restore, per-page rotation & visual diagram/margin cropping via `CropModal`, batch prefix/inline renaming (`page-1`, `slide-1`, `figure-1`), **PNG** (optional transparent canvas) / **JPG** / **WebP** export up to **4x (288 DPI)** with Cancelable progress bar, high-res zoom modal, live ZIP rebuild, and **Send to Images-to-PDF** handoff.
+
+---
+
 ## Summary of Files Added & Modified
 
-- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/data/toolsRegistry.ts`, `src/types/tool.ts`, `src/tools/pdf/PdfToolkit.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `CHANGELOG.md`, `public/changelog.html`, `FIXES.md`
+- **Modified**: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/VelocityLogo.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/TopNavbar.tsx`, `src/context/ToolHandoffContext.tsx`, `src/data/toolsRegistry.ts`, `src/types/tool.ts`, `src/tools/pdf/PdfToolkit.tsx`, `src/tools/pdf/richPdfBuilder.ts`, `src/tools/pdf/WordToPdfTool.tsx`, `CHANGELOG.md`, `public/changelog.html`, `FIXES.md`
 - **Added**:
-  - `src/context/ToolHandoffContext.tsx`
   - `src/tools/pdf/pdfThumb.ts`
   - `src/tools/pdf/MergePdfTool.tsx`
   - `src/tools/pdf/CompressPdfTool.tsx`
@@ -154,6 +169,10 @@ This document summarizes every issue identified across the **Velocity** PDF tool
   - `src/tools/pdf/docxEnhancer.ts`
   - `src/tools/pdf/WordToPdfTool.tsx`
   - `src/tools/pdf/ExcelToPdfTool.tsx`
+  - `src/tools/pdf/imagePdfHelpers.ts`
+  - `src/tools/pdf/ImageCropModal.tsx`
+  - `src/tools/pdf/ImagesToPdfTool.tsx`
+  - `src/tools/pdf/PdfToImagesTool.tsx`
   - `src/tools/pdf/richDocxBuilder.ts`
   - `src/tools/pdf/PdfToWordTool.tsx`
   - `ROADMAP.md`

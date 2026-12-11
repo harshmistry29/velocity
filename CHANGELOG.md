@@ -4,6 +4,18 @@ All notable improvements, bug fixes, and architectural upgrades to **Velocity** 
 
 ---
 
+## [v1.9.0] — 2026-12-11 — Flagship Images-to-PDF Studio & PDF-to-Images Extractor Studio
+
+### Added
+- **Images to PDF Studio (`src/tools/pdf/ImagesToPdfTool.tsx`, `src/tools/pdf/ImageCropModal.tsx`, `src/tools/pdf/imagePdfHelpers.ts`)**:
+  - **Visual Page-Frame Gallery with Drag & FLIP Sliding**: Drag cards with vertical `→ #X` insertion beams and smooth FLIP transitions, click page badges to jump positions, nudge arrows, sort `A–Z`/`Z–A`/Reverse, toggle live realistic paper matte previews (`White`, `Cream`, `Dark`) with live margins & frames, duplicate photos, or exclude/restore in-place with 25-step Undo.
+  - **Visual Crop, Rotate, Flip & Document Scan Filter (`ImageCropModal`)**: Drag 8 handles + rule-of-thirds overlay, snap to aspect ratios (`A4`, `US Letter`, `1:1`, `4:3`, `16:9`, `Trim 5%/10%`), rotate/flip, add optional page captions, and apply document filters (**Auto Scan** crisp color enhancement, **B&W Doc** clean white paper curve, **Grayscale**) to one, selected, or all images.
+  - **Pro PDF Builder & Handoffs**: Page sizes (`A4`, `Letter`, `Legal`, `Square`, `Fit Exact Image`), orientations (`Auto`, `Portrait`, `Landscape`), fit modes (`Contain`, `Cover`, `Natural`), quality presets (`Lossless`, `Balanced`, `Compact`), optional page numbers & captions, progress bar, Download Again, and 1-click handoffs.
+- **PDF to Images Studio (`src/tools/pdf/PdfToImagesTool.tsx`)**:
+  - Streams thumbnails quickly on drop so you can select ranges (`All`/`Odd`/`Even`/`1-3,7`), exclude/restore pages, rotate, crop diagrams via `CropModal`, batch-rename (`page-1`, `slide-1`, `figure-1`, custom), render PNG (white/transparent), JPG, or WebP up to 4x (288 DPI) with progress + Cancel, inspect high-res zoom, export live-rebuilt ZIPs, and send images straight into **Images to PDF** via multi-file handoff (`ToolHandoffContext.tsx`).
+
+---
+
 ## [v1.8.0] — 2026-12-11 — Word Fidelity Deep Fix & Wide-Sheet Excel-to-PDF Engine
 
 ### Fixed

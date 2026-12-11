@@ -1,10 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { PDFCheckBox, PDFDocument, PDFTextField, StandardFonts, degrees, rgb } from '@cantoo/pdf-lib';
-import JSZip from 'jszip';
 import { marked } from 'marked';
 import * as XLSX from 'xlsx';
 import { createWorker } from 'tesseract.js';
-import { Download, Loader2, Trash2 } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import { Dropzone } from '../../components/Dropzone';
 import { CopyButton, Panel, PrimaryButton } from '../../components/UiPrimitives';
 import { useReceiveHandoffFile } from '../../context/ToolHandoffContext';
@@ -15,6 +14,8 @@ import { SplitPdfTool } from './SplitPdfTool';
 import { PdfToWordTool } from './PdfToWordTool';
 import { WordToPdfTool } from './WordToPdfTool';
 import { ExcelToPdfTool } from './ExcelToPdfTool';
+import { PdfToImagesTool } from './PdfToImagesTool';
+import { ImagesToPdfTool } from './ImagesToPdfTool';
 import { extractStructuredPdfModel, type StyledSpan } from './richDocxBuilder';
 import { buildRichPdfFromHtml } from './richPdfBuilder';
 import {
@@ -22,7 +23,6 @@ import {
   downloadBlob,
   downloadText,
   formatBytes,
-  loadImageFromFile,
   stripExtension,
 } from '../../utils/fileHelpers';
 import {
@@ -266,140 +266,9 @@ const MarkdownTextToPdf: React.FC = () => {
   );
 };
 
-/* 11. PDF to Images */
-const PdfToImages: React.FC = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [fmt, setFmt] = useState<'png' | 'jpeg'>('png');
-  const [scale, setScale] = useState(2);
-  const [imgs, setImgs] = useState<{ page: number; url: string; blob: Blob }[]>([]);
-  const [busy, setBusy] = useState(false);
+/* 11. PDF to Images -> see ./PdfToImagesTool.tsx */
 
-  const render = async (f: File, fFmt = fmt, fScale = scale) => {
-    setBusy(true);
-    setFile(f);
-    imgs.forEach((i) => URL.revokeObjectURL(i.url));
-    try {
-      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-      const list: { page: number; url: string; blob: Blob }[] = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const vp = page.getViewport({ scale: fScale });
-        const canvas = document.createElement('canvas');
-        canvas.width = vp.width;
-        canvas.height = vp.height;
-        const ctx = canvas.getContext('2d')!;
-        if (fFmt === 'jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-        await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
-        const blob = await canvasToBlob(canvas, fFmt === 'png' ? 'image/png' : 'image/jpeg', 0.92);
-        list.push({ page: i, url: URL.createObjectURL(blob), blob });
-      }
-      setImgs(list);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const downloadZip = async () => {
-    const zip = new JSZip();
-    imgs.forEach((im) => zip.file(`page-${im.page}.${fmt === 'png' ? 'png' : 'jpg'}`, im.blob));
-    downloadBlob(await zip.generateAsync({ type: 'blob' }), `${stripExtension(file?.name || 'pdf')}-images.zip`);
-  };
-
-  return (
-    <div className="space-y-4">
-      <Dropzone accept=".pdf,application/pdf" onFiles={(fs) => render(fs[0])} title="Drop a PDF to export pages as PNG or JPG" />
-      <Panel title="Options">
-        <div className="flex flex-wrap items-center gap-4 text-xs">
-          <select value={fmt} onChange={(e) => setFmt(e.target.value as 'png' | 'jpeg')} className="rounded-lg border border-[var(--border-app)] px-2.5 py-1.5">
-            <option value="png">PNG</option>
-            <option value="jpeg">JPG</option>
-          </select>
-          <select value={scale} onChange={(e) => setScale(Number(e.target.value))} className="rounded-lg border border-[var(--border-app)] px-2.5 py-1.5">
-            <option value={1}>1x (72 DPI)</option>
-            <option value={2}>2x (144 DPI)</option>
-            <option value={3}>3x (216 DPI)</option>
-          </select>
-          {file && <button onClick={() => render(file)} className="rounded-xl border border-[var(--border-strong)] px-3 py-1.5">Re-render</button>}
-          {imgs.length > 0 && <PrimaryButton onClick={downloadZip} className="ml-auto">Download ZIP ({imgs.length})</PrimaryButton>}
-        </div>
-      </Panel>
-      {busy && <div className="flex items-center gap-2 text-xs text-[var(--accent)]"><Loader2 className="h-4 w-4 animate-spin" /> Rendering pages...</div>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {imgs.map((im) => (
-          <div key={im.page} className="rounded-xl border border-[var(--border-app)] p-3 text-xs">
-            <img src={im.url} alt={`Page ${im.page}`} className="w-full rounded-lg" />
-            <div className="mt-2 flex justify-between">
-              <span>Page {im.page}</span>
-              <button onClick={() => downloadBlob(im.blob, `page-${im.page}.${fmt === 'png' ? 'png' : 'jpg'}`)} className="font-semibold text-[var(--accent)]">Save</button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-/* 12. Images to PDF */
-const ImagesToPdf: React.FC = () => {
-  const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
-  const [size, setSize] = useState<'a4' | 'letter' | 'fit'>('a4');
-  const [margin, setMargin] = useState(20);
-
-  const add = (fs: File[]) => {
-    setFiles((p) => [...p, ...fs.filter((f) => f.type.startsWith('image/')).map((file) => ({ file, url: URL.createObjectURL(file) }))]);
-  };
-
-  const create = async () => {
-    if (!files.length) return;
-    const doc = await PDFDocument.create();
-    for (const item of files) {
-      let emb;
-      if (item.file.type === 'image/jpeg') emb = await doc.embedJpg(await item.file.arrayBuffer());
-      else if (item.file.type === 'image/png') emb = await doc.embedPng(await item.file.arrayBuffer());
-      else {
-        const img = await loadImageFromFile(item.file);
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
-        c.getContext('2d')!.drawImage(img, 0, 0);
-        emb = await doc.embedPng(await (await canvasToBlob(c, 'image/png')).arrayBuffer());
-      }
-      const iw = emb.width, ih = emb.height;
-      const [pw, ph] = size === 'fit' ? [iw + margin * 2, ih + margin * 2] : size === 'a4' ? (iw > ih ? [841.89, 595.28] : [595.28, 841.89]) : (iw > ih ? [792, 612] : [612, 792]);
-      const sc = Math.min((pw - margin * 2) / iw, (ph - margin * 2) / ih);
-      const pg = doc.addPage([pw, ph]);
-      pg.drawImage(emb, { x: (pw - iw * sc) / 2, y: (ph - ih * sc) / 2, width: iw * sc, height: ih * sc });
-    }
-    downloadBlob(pdfBytesToBlob(await doc.save()), 'velocity-images.pdf');
-  };
-
-  return (
-    <div className="space-y-4">
-      <Dropzone accept="image/*" multiple onFiles={add} title="Drop JPG, PNG, or WebP images to combine into PDF" />
-      <Panel title="Page Layout">
-        <div className="flex flex-wrap items-center gap-4 text-xs">
-          <select value={size} onChange={(e) => setSize(e.target.value as typeof size)} className="rounded-lg border border-[var(--border-app)] px-2.5 py-1.5">
-            <option value="a4">A4 (Auto-orient)</option>
-            <option value="letter">US Letter</option>
-            <option value="fit">Fit Exact Image</option>
-          </select>
-          <label>Margin: {margin}px <input type="range" min={0} max={72} value={margin} onChange={(e) => setMargin(Number(e.target.value))} className="ml-2 align-middle" /></label>
-          <PrimaryButton disabled={!files.length} onClick={create} className="ml-auto">Export PDF ({files.length})</PrimaryButton>
-        </div>
-      </Panel>
-      <div className="grid gap-3 sm:grid-cols-4">
-        {files.map((f, i) => (
-          <div key={i} className="rounded-xl border border-[var(--border-app)] p-2 text-xs">
-            <img src={f.url} alt={f.file.name} className="h-32 w-full rounded object-contain" />
-            <div className="mt-1.5 flex justify-between">
-              <span className="truncate">{f.file.name}</span>
-              <button onClick={() => setFiles((p) => p.filter((_, idx) => idx !== i))} className="text-rose-500"><Trash2 className="h-3.5 w-3.5" /></button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+/* 12. Images to PDF -> see ./ImagesToPdfTool.tsx */
 
 /* 13. PDF Editor & Signer */
 const PdfSignEdit: React.FC = () => {
@@ -880,8 +749,8 @@ export default function PdfToolkit({ toolId }: { toolId: string }) {
     case 'excel-to-pdf': return <ExcelToPdfTool />;
     case 'pdf-to-markdown': return <PdfToMarkdown />;
     case 'markdown-html-pdf': return <MarkdownTextToPdf />;
-    case 'pdf-to-images': return <PdfToImages />;
-    case 'images-to-pdf': return <ImagesToPdf />;
+    case 'pdf-to-images': return <PdfToImagesTool />;
+    case 'images-to-pdf': return <ImagesToPdfTool />;
     case 'pdf-sign-edit': return <PdfSignEdit />;
     case 'pdf-ocr': return <PdfOcrScanner />;
     case 'watermark-numbers-pdf': return <WatermarkNumbersPdf />;

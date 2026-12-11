@@ -276,6 +276,32 @@
     <script>
       const CHANGELOG_ENTRIES = [
         {
+          version: 'v1.9.0',
+          date: '2026-12-11',
+          category: 'Images ↔ PDF Studios',
+          tagType: 'feat',
+          tagLabel: 'Studio Release',
+          title: 'Flagship Images-to-PDF Studio & PDF-to-Images Extractor Studio',
+          problem:
+            'Images to PDF and PDF to Images lacked visual card ordering, cropping, scan cleanup, exclude/restore workflow, page frame previews, DPI/WebP options, batch renaming, and progress feedback.',
+          solution:
+            'Built ImagesToPdfTool + ImageCropModal (with FLIP sliding, visual crop, aspect ratios, Auto Scan & B&W Doc paper filters, realistic matte previews, and PDF handoffs) and PdfToImagesTool (streaming thumbnails, page/range picking, CropModal integration, PNG/JPG/WebP up to 288 DPI, batch naming, and ZIP/multi-file handoff).',
+          highlights: [
+            'Images-to-PDF supports drag-and-drop insertion beams with FLIP sliding animations, 25-step Undo, A–Z/Reverse sort, and two-step Exclude/Restore.',
+            'ImageCropModal brings 8-handle visual cropping, ratio presets (A4, Letter, 1:1, 4:3, 16:9), rotation/flips, captions, and Auto Scan / B&W Doc filters.',
+            'PDF-to-Images supports page/range picking, diagram cropping via CropModal, PNG transparent / JPG / WebP up to 4x DPI, batch naming, and 1-click handoff to Images-to-PDF.',
+          ],
+          files: [
+            'src/tools/pdf/ImagesToPdfTool.tsx',
+            'src/tools/pdf/ImageCropModal.tsx',
+            'src/tools/pdf/imagePdfHelpers.ts',
+            'src/tools/pdf/PdfToImagesTool.tsx',
+            'src/context/ToolHandoffContext.tsx',
+            'src/tools/pdf/PdfToolkit.tsx',
+            'src/data/toolsRegistry.ts',
+          ],
+        },
+        {
           version: 'v1.8.0',
           date: '2026-12-11',
           category: 'Excel & Word PDF Fixes',
