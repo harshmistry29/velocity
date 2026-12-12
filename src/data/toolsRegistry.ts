@@ -53,6 +53,16 @@ export const TOOLS_MANIFEST: ToolManifestItem[] = [
   { id: 'audio-editor', name: 'Audio Trimmer & WAV Export', description: 'Slice MP3/WAV/OGG audio clips and export clean WAV audio.', category: 'media', keywords: ['audio', 'trim', 'cut', 'wav', 'mp3'] },
   { id: 'voice-recorder', name: 'Voice & Screen Recorder', description: 'Record microphone memos or screen tabs locally as WebM/WAV.', category: 'media', keywords: ['voice', 'record', 'screen', 'mic', 'memo'] },
 
+  /* 4. Video & Link Downloader (8 — Coming Soon: yt-dlp / ffmpeg.wasm) */
+  { id: 'yt-mp3', name: 'YouTube to MP3', description: 'Extract 128–320 kbps MP3, M4A & OPUS audio with cover art from links.', category: 'downloads', keywords: ['youtube', 'mp3', 'yt-mp3', 'audio', 'music', 'yt-dlp', 'download'], comingSoon: true, comingSoonNote: 'Powered by a local yt-dlp companion or edge worker (browsers block direct cross-origin video streams).' },
+  { id: 'yt-mp4', name: 'YouTube to MP4 (HD / 4K)', description: 'Save YouTube videos from URL in 4K/1080p/720p MP4 with merged audio.', category: 'downloads', keywords: ['youtube', 'mp4', 'yt-mp4', 'video', '4k', '1080p', 'yt-dlp', 'download'], comingSoon: true, comingSoonNote: 'Requires a local yt-dlp + ffmpeg companion to mux adaptive HD video & audio streams.' },
+  { id: 'mp4-to-mp3', name: 'MP4 to MP3 Converter', description: 'Extract clean MP3, M4A, or WAV audio directly from local MP4/MKV/MOV clips.', category: 'downloads', keywords: ['mp4', 'mp3', 'convert', 'extract', 'audio', 'ffmpeg'], nextTools: ['audio-editor'], comingSoon: true, comingSoonNote: 'Requires ffmpeg.wasm for fast local audio extraction with ID3 metadata & bitrate choice.' },
+  { id: 'social-video-dl', name: 'Reels, X & Shorts Downloader', description: 'Download public Instagram Reels, X/Twitter, Reddit & Shorts video links.', category: 'downloads', keywords: ['instagram', 'reels', 'twitter', 'x', 'shorts', 'reddit', 'video', 'yt-dlp'], comingSoon: true, comingSoonNote: 'Requires a local yt-dlp companion runner to resolve social media streams safely.' },
+  { id: 'yt-playlist-dl', name: 'Playlist & Channel Batch DL', description: 'Queue full playlists or mixes from a link into organized MP3/MP4 folders.', category: 'downloads', keywords: ['playlist', 'batch', 'youtube', 'yt-dlp', 'channel', 'zip'], comingSoon: true, comingSoonNote: 'Queued for the yt-dlp companion release with download archive tracking.' },
+  { id: 'yt-transcript', name: 'YouTube Transcript & Subtitles', description: 'Grab clean .SRT, .VTT, or timestamped study notes from any YouTube link.', category: 'downloads', keywords: ['transcript', 'subtitles', 'srt', 'vtt', 'captions', 'youtube', 'yt-dlp'], nextTools: ['notes-manager'], comingSoon: true, comingSoonNote: 'Will fetch video captions cleanly via companion agent and hand off to Notes / Markdown PDF.' },
+  { id: 'link-thumb-grab', name: 'Link Thumbnail & Chapters Grabber', description: 'Pull 4K thumbnails, timestamps & OpenGraph metadata from video links.', category: 'downloads', keywords: ['thumbnail', 'chapters', 'youtube', 'metadata', 'link', 'preview'], nextTools: ['image-editor'], comingSoon: true, comingSoonNote: 'Planned companion / CORS proxy lookup for instant HD thumbnail & chapter extraction.' },
+  { id: 'url-cleaner', name: 'Link Unshortener & Tracker Stripper', description: 'Strip utm_, si=, fbclid trackers & expand share links cleanly.', category: 'downloads', keywords: ['url', 'link', 'clean', 'utm', 'tracker', 'unshorten'], comingSoon: true, comingSoonNote: 'Tracking-param stripper + unshortener coming alongside the Video & Link suite.' },
+
   /* 4. Productivity & Habits (10) */
   { id: 'todo-list', name: 'To-Do List & Mini Kanban', description: 'Organize tasks by Today, In Progress & Done with completion bar.', category: 'productivity', keywords: ['todo', 'tasks', 'kanban', 'checklist'], comingSoon: true, comingSoonNote: 'Focused on core file/document tools first; full synced workspace coming later.' },
   { id: 'habit-tracker', name: 'Habit Tracker & Heatmap', description: 'Pinned daily habits, streaks & 26-week interactive heatmap.', category: 'productivity', keywords: ['habit', 'heatmap', 'streak', 'tracker'], comingSoon: true, comingSoonNote: 'Focused on core file/document tools first; habit sync coming later.' },
@@ -118,6 +128,7 @@ export const LAZY_TOOLKITS: Record<ToolCategoryId, LazyExoticComponent<Component
   pdf: lazy(() => import('../tools/pdf/PdfToolkit')),
   image: lazy(() => import('../tools/image/ImageToolkit')),
   media: lazy(() => import('../tools/media/FilesMediaToolkit')),
+  downloads: lazy(() => import('../tools/downloads/DownloadsToolkit')),
   productivity: lazy(() => import('../tools/productivity/ProductivityToolkit')),
   business: lazy(() => import('../tools/business/BusinessToolkit')),
   qrtext: lazy(() => import('../tools/qrtext/QrTextToolkit')),

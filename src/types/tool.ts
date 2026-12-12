@@ -4,6 +4,7 @@ export type ToolCategoryId =
   | 'pdf'
   | 'image'
   | 'media'
+  | 'downloads'
   | 'productivity'
   | 'business'
   | 'qrtext'

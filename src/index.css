@@ -30,73 +30,97 @@ body.theme-paper {
 }
 
 /* ============================================================
-   2. MIDNIGHT VOLT (Pitch Black + Electric Yellow)
+   2. MIDNIGHT MONO (Black + Charcoal + Grey + Off-White + Crisp Cobalt Blue)
    ============================================================ */
 body.theme-midnight {
   color-scheme: dark;
-  --bg-page: #09090b;
-  --bg-rail: #0e0e12;
-  --bg-card: #131318;
-  --bg-muted: #1c1c23;
-  --bg-input: #18181f;
-  --text-main: #fafafa;
-  --text-muted: #9ca3af;
-  --border-app: #27272a;
-  --border-strong: #3f3f46;
-  --accent: #facc15;
-  --accent-fg: #09090b;
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --bg-page: #101012;
+  --bg-rail: #151518;
+  --bg-card: #19191d;
+  --bg-muted: #24242a;
+  --bg-input: #131316;
+  --text-main: #f3efe6;
+  --text-muted: #9898a3;
+  --border-app: #2d2d35;
+  --border-strong: #464652;
+  --accent: #3b82f6;
+  --accent-fg: #ffffff;
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.5);
   --radius-card: 16px;
   --radius-btn: 10px;
-  --border-w: 1px;
+  --border-w: 1.5px;
   --font-display: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
-  --bg-pattern: radial-gradient(rgba(250, 204, 21, 0.06) 1px, transparent 1px);
-  --bg-pattern-size: 28px 28px;
+  --bg-pattern: radial-gradient(rgba(243, 239, 230, 0.06) 1px, transparent 1px);
+  --bg-pattern-size: 24px 24px;
+
+  /* Unified minimal monochrome icon tiles (zero multicolor clutter) */
+  --cat-pdf: #27272f;
+  --cat-image: #27272f;
+  --cat-media: #27272f;
+  --cat-downloads: #27272f;
+  --cat-productivity: #27272f;
+  --cat-business: #27272f;
+  --cat-qrtext: #27272f;
+  --cat-calculators: #27272f;
+  --cat-creator: #27272f;
+  --cat-fg: #f3efe6;
+  --cat-banner-mix: 0%;
+}
+
+/* Crisp Off-White mini cards inside Showcase banner stage on Midnight */
+body.theme-midnight .vel-art-stage {
+  --bg-card: #f3efe6;
+  --bg-muted: #e2ddd0;
+  --border-app: rgba(17, 17, 19, 0.2);
+  --border-strong: #111113;
+  --accent: #3b82f6;
+  --accent-fg: #ffffff;
+  --art-ink: #111113;
 }
 
 /* ============================================================
-   3. DOODLE INK (Upgraded Sketchbook + Marker + Hard Offset Shadows)
+   3. DOODLE INK (Clean Warm Paper + Crisp Ink Outline + Indigo Accent)
    ============================================================ */
 body.theme-doodle {
   color-scheme: light;
-  --bg-page: #fffbee;
-  --bg-rail: #fef3c7;
+  --bg-page: #faf7f2;
+  --bg-rail: #f3ede3;
   --bg-card: #ffffff;
-  --bg-muted: #fef9c3;
+  --bg-muted: #f4efe6;
   --bg-input: #ffffff;
   --text-main: #18181b;
-  --text-muted: #52525b;
-  --border-app: #1a1a1a;
-  --border-strong: #1a1a1a;
-  --accent: #ffd33d;
-  --accent-fg: #1a1a1a;
-  --shadow-sm: 3px 3px 0px #1a1a1a;
-  --shadow-md: 6px 6px 0px #1a1a1a;
-  --radius-card: 10px;
-  --radius-btn: 8px;
-  --border-w: 2.5px;
-  --font-display: "Architects Daughter", "Outfit", cursive, sans-serif;
-  --bg-pattern: radial-gradient(rgba(26, 26, 26, 0.14) 1px, transparent 1px);
-  --bg-pattern-size: 20px 20px;
+  --text-muted: #57534e;
+  --border-app: rgba(24, 24, 27, 0.18);
+  --border-strong: #18181b;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --shadow-sm: 2px 2px 0px #18181b;
+  --shadow-md: 4px 4px 0px #18181b;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --border-w: 1.5px;
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg-pattern: radial-gradient(rgba(24, 24, 27, 0.085) 1px, transparent 1px);
+  --bg-pattern-size: 22px 22px;
 }
 
 body.theme-doodle h1,
 body.theme-doodle h2,
 body.theme-doodle h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 
 body.theme-doodle .v-card-hover:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0px #1a1a1a;
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 5px 5px 0px #18181b;
 }
 
 body.theme-doodle .v-btn:active:not(:disabled),
 body.theme-doodle .v-btn-accent:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px #1a1a1a;
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0px 0px 0px #18181b;
 }
 
 /* Category Tints */
@@ -104,11 +128,15 @@ body.theme-doodle .v-btn-accent:active:not(:disabled) {
   --cat-pdf: #fda4af;
   --cat-image: #c4b5fd;
   --cat-media: #fcd34d;
+  --cat-downloads: #67e8f9;
   --cat-productivity: #86efac;
   --cat-business: #93c5fd;
   --cat-qrtext: #fde047;
   --cat-calculators: #bef264;
   --cat-creator: #f9a8d4;
+  --cat-fg: #111111;
+  --cat-banner-mix: 18%;
+  --art-ink: var(--text-main);
 }
 
 @keyframes riseIn {
@@ -240,5 +268,27 @@ body.theme-doodle .v-btn-accent:active:not(:disabled) {
   ::-webkit-scrollbar-thumb {
     background: var(--border-strong);
     border-radius: 9999px;
+  }
+
+  /* Zero-bar crisp horizontal scroll container across all themes */
+  .vel-rail-hide-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .vel-rail-hide-scroll::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+
+  /* Soft diagonal hatch texture for visual showcase cards */
+  .vel-hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 7px,
+      color-mix(in srgb, var(--text-main) 3.5%, transparent) 7px,
+      color-mix(in srgb, var(--text-main) 3.5%, transparent) 8px
+    );
   }
 }

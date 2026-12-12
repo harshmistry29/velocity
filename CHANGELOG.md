@@ -4,6 +4,21 @@ All notable improvements, bug fixes, and architectural upgrades to **Velocity** 
 
 ---
 
+## [v1.12.0] — 2026-12-12 — Vault Storage Engine, Downloads Section & Doodle / Midnight Redesign
+
+### Added & Upgraded
+- **Space-Optimized Vault Storage Architecture (`src/utils/compactCodecs.ts`, `src/utils/vaultStorage.ts`, `src/utils/storage.ts`, `src/App.tsx`)**:
+  - Added 46-byte/year Base64 bitset codecs (`CompactHabitYearMap`) and 2-bit state codecs (`encode2BitYearStates`) plus sparse map pruning and native browser `CompressionStream` gzip compression.
+  - Added IndexedDB Vault (`velocity_vault_db`) with 350ms debounced write coalescing, `visibilitychange`/`pagehide` flushes, `navigator.storage.persist()` eviction protection, live storage footprint breakdown in the Backup modal, compressed `.velvault.gz` export/import, and direct File System Access disk saving (`saveVaultBlobToDiskFile`).
+- **Video & Link Downloader Category — Coming Soon (`src/tools/downloads/DownloadsToolkit.tsx`, `src/data/categories.ts`, `src/data/toolsRegistry.ts`, `ROADMAP.md`)**:
+  - Added `8` Coming Soon entries (`yt-mp3`, `yt-mp4`, `mp4-to-mp3`, `social-video-dl`, `yt-playlist-dl`, `yt-transcript`, `link-thumb-grab`, `url-cleaner`) bringing Velocity to `100` tools across `9` categories (`3×3` TopNavbar grid), plus copyable `yt-dlp` / `ffmpeg` prototype previews.
+- **UI, Themes & Visual Showcase (`src/components/`, `src/data/toolGuides.ts`, `src/context/ThemeContext.tsx`, `src/index.css`)**:
+  - Redesigned `VelocityLogo` + favicon, simplified `TopNavbar` (kept Categories, `Ctrl K` search & Theme switcher), replaced the 3 Pack cards with `Recently Used & Featured` illustrated showcase cards across all 3 themes, added the single **xBoard** companion card in the Hero card, and hid the bottom horizontal scrollbar across every theme (`vel-rail-hide-scroll` + wheel scroll).
+  - **Doodle Mode (`Guided`)**: Replaced bright yellow with Linen/Ink/Indigo (`#4f46e5`), built `100` bespoke tool banners (`ShowcaseArtwork.tsx`), framed format-aware Dropzone with `Ctrl+V` clipboard file paste (`Dropzone.tsx`), tactile card-style sibling rail, and `? How to use` 3-step quick-guide drawers (`toolGuides.ts`).
+  - **Midnight Mode (`Monochrome Dark`)**: Styled as Paper's dark twin in matte black `#101012`, charcoal `#19191d`, grey `#24242a`, off-white `#f3efe6`, unified charcoal icon tiles, Crisp Off-White mini-preview cards (`.vel-art-stage`), and single **Cobalt Blue `#3b82f6`** accent.
+
+---
+
 ## [v1.11.0] — 2026-12-12 — All-in-One Image Editor Studio (`image-editor`)
 
 ### Added

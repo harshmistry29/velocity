@@ -8,72 +8,55 @@ export const VelocityLogo: React.FC<{ collapsed?: boolean }> = ({ collapsed = fa
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0 transition-transform duration-200 group-hover:scale-105"
+      className="shrink-0 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="vel-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1e1e24" />
-          <stop offset="100%" stopColor="#0d0d10" />
-        </linearGradient>
-        <linearGradient id="vel-wing" x1="7" y1="7" x2="25" y2="24" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fde047" />
-          <stop offset="100%" stopColor="#f59e0b" />
-        </linearGradient>
-        <linearGradient id="vel-streak" x1="14" y1="7" x2="26" y2="19" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#34d399" />
-        </linearGradient>
-      </defs>
       <rect
-        x="1"
-        y="1"
-        width="30"
-        height="30"
-        rx="8"
-        fill="url(#vel-bg)"
+        x="1.5"
+        y="1.5"
+        width="29"
+        height="29"
+        rx="9"
+        fill="#18181b"
         stroke="var(--border-strong)"
         strokeWidth="1.5"
       />
-      {/* Speed streak */}
+      {/* Back precision fold */}
       <path
-        d="M17.5 8.5H24.5L19.5 16.5H14.5L17.5 8.5Z"
-        fill="url(#vel-streak)"
-        opacity="0.92"
+        d="M16.2 22.5L24 9.5"
+        stroke="var(--accent)"
+        strokeWidth="3.1"
+        strokeLinecap="round"
       />
-      {/* Primary V chevron */}
+      {/* Forward crisp geometric V stroke */}
       <path
-        d="M7.5 8.5L14.2 23.5L23.5 8.5"
-        stroke="url(#vel-wing)"
-        strokeWidth="3.2"
+        d="M8 9.5L14.5 22.5L20 12.8"
+        stroke="#ffffff"
+        strokeWidth="3.1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* Accent spark node */}
+      <circle cx="24" cy="9.5" r="2.1" fill="#38bdf8" />
     </svg>
     {!collapsed && (
-      <div className="leading-none">
-        <div className="flex items-center gap-1.5">
-          <span
-            style={{ color: 'var(--text-main)' }}
-            className="text-[16px] font-black tracking-[-0.04em] uppercase"
-          >
-            Velocity
-          </span>
-          <span
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-fg)',
-            }}
-            className="rounded px-1 py-0.5 font-mono text-[8.5px] font-black uppercase tracking-wider"
-          >
-            Studio
-          </span>
-        </div>
+      <div className="flex items-center gap-1.5 leading-none">
         <span
-          style={{ color: 'var(--text-muted)' }}
-          className="mt-0.5 block font-mono text-[10px] font-semibold"
+          style={{ color: 'var(--text-main)' }}
+          className="text-[17px] font-black tracking-[-0.04em]"
         >
-          90+ local tools
+          Velocity
+        </span>
+        <span
+          style={{
+            backgroundColor: 'var(--bg-muted)',
+            color: 'var(--text-muted)',
+            borderColor: 'var(--border-app)',
+          }}
+          className="hidden sm:inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider"
+        >
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+          Studio
         </span>
       </div>
     )}

@@ -24,15 +24,15 @@
         --shadow: 0 4px 14px rgba(29, 27, 24, 0.08);
       }
       html.dark {
-        --bg-page: #09090b;
-        --bg-card: #131318;
-        --bg-muted: #1c1c23;
-        --text-main: #fafafa;
-        --text-muted: #a1a1aa;
-        --border: #27272a;
-        --border-strong: #3f3f46;
-        --accent: #facc15;
-        --accent-fg: #09090b;
+        --bg-page: #101012;
+        --bg-card: #19191d;
+        --bg-muted: #24242a;
+        --text-main: #f3efe6;
+        --text-muted: #9898a3;
+        --border: #2d2d35;
+        --border-strong: #464652;
+        --accent: #3b82f6;
+        --accent-fg: #ffffff;
         --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       }
       * { box-sizing: border-box; }
@@ -250,9 +250,10 @@
       <header class="topbar">
         <div class="brand">
           <svg width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="1" y="1" width="30" height="30" rx="8" fill="#121215" stroke="rgba(128,128,128,0.4)" stroke-width="1.5" />
-            <path d="M17.5 8.5H24.5L19.5 16.5H14.5L17.5 8.5Z" fill="#60a5fa" />
-            <path d="M7.5 8.5L14.2 23.5L23.5 8.5" stroke="#facc15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="#18181b" stroke="rgba(128,128,128,0.4)" stroke-width="1.5" />
+            <path d="M16.2 22.5L24 9.5" stroke="#4f46e5" stroke-width="3.1" stroke-linecap="round" />
+            <path d="M8 9.5L14.5 22.5L20 12.8" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="24" cy="9.5" r="2.1" fill="#38bdf8" />
           </svg>
           <div>
             <h1>Velocity Studio — Changelog</h1>
@@ -275,6 +276,37 @@
 
     <script>
       const CHANGELOG_ENTRIES = [
+        {
+          version: 'v1.12.0',
+          date: '2026-12-12',
+          category: 'Architecture & UI',
+          tagType: 'ui',
+          tagLabel: 'Vault + Themes + 100 Banners',
+          title: 'Vault Storage Architecture, Video/Link Downloads Section & Midnight / Doodle UI Overhaul',
+          problem:
+            'Long-duration notes/habits relied solely on synchronous localStorage; link/video downloader ideas lacked a Coming Soon roadmap section; Doodle needed simpler guided UX without harsh yellow, and Midnight needed calm monochrome contrast.',
+          solution:
+            'Built an IndexedDB + native gzip + bitset Vault engine, added 8 Coming Soon Video & Link Downloader tools (100 total), redesigned the Logo/Navbar/Hero with xBoard spotlight and Recently Used cards, crafted 100 bespoke Doodle showcase banners + format-aware Dropzone + ? How to use guide, and tuned Midnight to matte black/charcoal/off-white + Cobalt Blue.',
+          highlights: [
+            'IndexedDB Vault (velocity_vault_db) + native gzip CompressionStream + 46-byte/yr bitsets + .velvault.gz export & disk file picker.',
+            'New Video & Link Downloader category (yt-mp3, yt-mp4, mp4-to-mp3, social-video-dl, yt-playlist-dl, yt-transcript, link-thumb-grab, url-cleaner) marked Coming Soon with CLI prototype previews.',
+            'Midnight refined to Black/Charcoal/Grey/Off-White + Cobalt Blue (#3b82f6); Doodle upgraded with Linen/Indigo, 100 visual banners, Ctrl+V Dropzone & 3-step How to use guides; hidden horizontal scrollbars across all 3 themes.',
+          ],
+          files: [
+            'src/utils/compactCodecs.ts',
+            'src/utils/vaultStorage.ts',
+            'src/utils/storage.ts',
+            'src/tools/downloads/DownloadsToolkit.tsx',
+            'src/components/ShowcaseArtwork.tsx',
+            'src/components/OverviewDirectory.tsx',
+            'src/components/Dropzone.tsx',
+            'src/components/TopNavbar.tsx',
+            'src/components/VelocityLogo.tsx',
+            'src/data/toolGuides.ts',
+            'src/index.css',
+            'src/App.tsx',
+          ],
+        },
         {
           version: 'v1.11.0',
           date: '2026-12-12',

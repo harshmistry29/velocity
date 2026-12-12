@@ -66,7 +66,7 @@
 
 ---
 
-## Tools Currently Marked `Coming Soon` (19 Total)
+## Tools Currently Marked `Coming Soon` (27 Total)
 
 These tools remain safely in the codebase with `comingSoon: true` in `src/data/toolsRegistry.ts` (accessible via **"Preview Early Prototype"** on their Coming Soon page):
 
@@ -83,6 +83,16 @@ These tools remain safely in the codebase with `comingSoon: true` in `src/data/t
 ### Files, Video & Audio (2)
 - `video-compressor` — Video Compressor *(needs `ffmpeg.wasm` so audio isn't dropped & speed isn't 1x real-time)*
 - `video-trimmer` — Video Trimmer & Clipper *(needs `ffmpeg.wasm` for fast lossless cuts)*
+
+### Video & Link Downloader (8)
+- `yt-mp3` — YouTube to MP3 *(requires local `yt-dlp` companion or edge worker)*
+- `yt-mp4` — YouTube to MP4 (HD / 4K) *(requires local `yt-dlp` + `ffmpeg` stream muxing)*
+- `mp4-to-mp3` — MP4 to MP3 Converter *(requires `ffmpeg.wasm` offline audio extraction)*
+- `social-video-dl` — Reels, X & Shorts Downloader *(requires local `yt-dlp` companion)*
+- `yt-playlist-dl` — Playlist & Channel Batch DL *(requires local `yt-dlp` companion)*
+- `yt-transcript` — YouTube Transcript & Subtitles *(companion fetch -> `.srt`/`.vtt`/notes)*
+- `link-thumb-grab` — Link Thumbnail & Chapters Grabber *(companion/CORS metadata lookup)*
+- `url-cleaner` — Link Unshortener & Tracker Stripper *(queued alongside Video & Link suite)*
 
 ### Productivity (6)
 - `todo-list` — To-Do List & Mini Kanban

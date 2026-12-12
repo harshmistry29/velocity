@@ -26,6 +26,14 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     badgeBg: 'bg-amber-500/10 text-amber-600',
   },
   {
+    id: 'downloads',
+    label: 'Video & Link Downloader',
+    shortLabel: 'Link & Media DL',
+    description: 'YouTube MP3/MP4 (yt-dlp), Reels/X clips, playlists, subtitles & MP4 to MP3 (Coming Soon)',
+    accent: 'from-cyan-500 to-teal-500',
+    badgeBg: 'bg-cyan-500/10 text-cyan-600',
+  },
+  {
     id: 'productivity',
     label: 'Productivity & Habits',
     shortLabel: 'Productivity',

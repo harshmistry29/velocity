@@ -1,12 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ChevronDown,
-  Database,
-  Dices,
-  History,
-  Search,
-  X,
-} from 'lucide-react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import { TOOL_CATEGORIES } from '../data/categories';
 import { CATEGORY_ICON, CATEGORY_PASTEL } from '../data/categoryIcons';
 import { TOOLS_MANIFEST } from '../data/toolsRegistry';
@@ -17,8 +10,8 @@ export type VelocityTheme = 'paper' | 'midnight' | 'doodle';
 
 export const THEMES: { id: VelocityTheme; label: string; dot: string }[] = [
   { id: 'paper', label: 'Paper', dot: '#2563eb' },
-  { id: 'midnight', label: 'Midnight', dot: '#facc15' },
-  { id: 'doodle', label: 'Doodle', dot: '#ffd33d' },
+  { id: 'midnight', label: 'Midnight', dot: '#18181b' },
+  { id: 'doodle', label: 'Doodle', dot: '#4f46e5' },
 ];
 
 interface TopNavbarProps {
@@ -27,7 +20,6 @@ interface TopNavbarProps {
   onGoHome: () => void;
   onOpenTool: (id: string) => void;
   onSelectCategoryOnHome: (cat: ToolCategoryId) => void;
-  onOpenBackup: () => void;
 }
 
 export const TopNavbar: React.FC<TopNavbarProps> = ({
@@ -36,7 +28,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   onGoHome,
   onOpenTool,
   onSelectCategoryOnHome,
-  onOpenBackup,
 }) => {
   const [megaOpen, setMegaOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -119,13 +110,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     }
   };
 
-  const openRandom = () => {
-    const active = TOOLS_MANIFEST.filter((t) => !t.comingSoon);
-    const pool = active.length > 0 ? active : TOOLS_MANIFEST;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick) onOpenTool(pick.id);
-  };
-
   return (
     <header
       ref={navRef}
@@ -135,7 +119,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Left: Brand + Browse Mega-Menu */}
         <div className="flex items-center gap-3 shrink-0">
-          <button onClick={() => { onGoHome(); setMegaOpen(false); }} className="text-left transition-transform hover:scale-[1.01]">
+          <button
+            onClick={() => { onGoHome(); setMegaOpen(false); }}
+            className="text-left transition-transform hover:scale-[1.01]"
+          >
             <VelocityLogo />
           </button>
 
@@ -153,7 +140,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           </button>
         </div>
 
-        {/* Center: Instant Keyboard Search (Zero Travelling!) */}
+        {/* Center: Instant Keyboard Search */}
         <div className="relative flex-1 max-w-md">
           <div className="relative flex items-center">
             <Search style={{ color: 'var(--text-muted)' }} className="pointer-events-none absolute left-3 h-3.5 w-3.5" />
@@ -163,7 +150,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               onFocus={() => { setSearchOpen(true); setMegaOpen(false); }}
               onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
               onKeyDown={handleSearchKey}
-              placeholder="Jump to any tool (e.g. merge pdf, scoopy, qr, emi)..."
+              placeholder="Jump to any tool (merge, editor, qr, emi)..."
               style={{
                 backgroundColor: 'var(--bg-muted)',
                 borderColor: 'var(--border-app)',
@@ -189,7 +176,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             )}
           </div>
 
-          {/* Instant Search Results Dropdown */}
           {searchOpen && (
             <div
               style={{
@@ -250,66 +236,35 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           )}
         </div>
 
-        {/* Right: Theme Switcher + Random + Backup */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div
-            style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-            className="hidden lg:flex items-center gap-1 rounded-xl border p-1"
-          >
-            {THEMES.map((t) => {
-              const active = theme === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => onSetTheme(t.id)}
-                  style={
-                    active
-                      ? { backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-sm)' }
-                      : undefined
-                  }
-                  className={`inline-flex items-center gap-1 rounded-lg border border-transparent px-2 py-1 text-[11px] font-bold transition ${
-                    active ? '' : 'opacity-65 hover:opacity-100'
-                  }`}
-                >
-                  <span className="h-2 w-2 rounded-full border border-black/30" style={{ backgroundColor: t.dot }} />
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            onClick={openRandom}
-            title="Surprise Tool"
-            style={{ backgroundColor: 'var(--bg-muted)' }}
-            className="v-btn hidden sm:flex h-8 w-8 items-center justify-center"
-          >
-            <Dices className="h-3.5 w-3.5" />
-          </button>
-
-          <a
-            href="./changelog.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="View Changelog"
-            style={{ backgroundColor: 'var(--bg-muted)' }}
-            className="v-btn hidden sm:flex h-8 w-8 items-center justify-center"
-          >
-            <History className="h-3.5 w-3.5" />
-          </a>
-
-          <button
-            onClick={onOpenBackup}
-            title="Local Backup & Restore"
-            style={{ backgroundColor: 'var(--bg-muted)' }}
-            className="v-btn flex h-8 w-8 items-center justify-center"
-          >
-            <Database className="h-3.5 w-3.5" />
-          </button>
+        {/* Right: Clean Theme Switcher */}
+        <div
+          style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
+          className="hidden sm:flex items-center gap-0.5 rounded-xl border p-1 shrink-0"
+        >
+          {THEMES.map((t) => {
+            const active = theme === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => onSetTheme(t.id)}
+                style={
+                  active
+                    ? { backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-sm)' }
+                    : undefined
+                }
+                className={`inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1 text-[11px] font-bold transition ${
+                  active ? '' : 'opacity-65 hover:opacity-100'
+                }`}
+              >
+                <span className="h-2 w-2 rounded-full border border-[var(--border-strong)]" style={{ backgroundColor: t.dot }} />
+                {t.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Clean 3×3 Category Mega-Popover (No Scrolling, All 9 Categories at a Glance!) */}
+      {/* Clean 3×3 Category Mega-Popover */}
       {megaOpen && (
         <div
           style={{
@@ -320,7 +275,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           className="border-t animate-enter"
         >
           <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
-            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {TOOL_CATEGORIES.map((cat) => {
                 const tools = TOOLS_MANIFEST.filter((t) => t.category === cat.id);
                 const Icon = CATEGORY_ICON[cat.id];

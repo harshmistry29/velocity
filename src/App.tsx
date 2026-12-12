@@ -1,11 +1,17 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronLeft,
   ChevronRight,
   Clock,
+  Database,
   Download,
+  FolderSync,
+  HelpCircle,
+  Lightbulb,
   Loader2,
+  ShieldCheck,
   Star,
   Upload,
   Wrench,
@@ -13,14 +19,28 @@ import {
 } from 'lucide-react';
 import { HomeWorkbench } from './components/OverviewDirectory';
 import { THEMES, TopNavbar, type VelocityTheme } from './components/TopNavbar';
+import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { ToolHandoffProvider } from './context/ToolHandoffContext';
 import { CATEGORY_BY_ID } from './data/categories';
 import { CATEGORY_ICON, CATEGORY_PASTEL } from './data/categoryIcons';
+import { getToolGuide } from './data/toolGuides';
 import { LAZY_TOOLKITS, TOOL_BY_ID, TOOLS_MANIFEST } from './data/toolsRegistry';
 import type { ToolCategoryId } from './types/tool';
-import { downloadText } from './utils/fileHelpers';
-import { exportAllVelocityData, importAllVelocityData, readLocal, writeLocal } from './utils/storage';
+import { downloadBlob, downloadText, formatBytes } from './utils/fileHelpers';
+import {
+  exportAllVelocityDataAsync,
+  hydrateVaultMirror,
+  importVaultBackupFile,
+  readLocal,
+  writeLocal,
+} from './utils/storage';
+import {
+  getVaultHealth,
+  requestPersistentStorage,
+  saveVaultBlobToDiskFile,
+  type VaultHealthReport,
+} from './utils/vaultStorage';
 
 function VelocityShell() {
   const { showToast } = useToast();
@@ -35,12 +55,52 @@ function VelocityShell() {
   const [selectedCategory, setSelectedCategory] = useState<ToolCategoryId | 'essentials' | 'all'>('essentials');
   const [backupOpen, setBackupOpen] = useState(false);
   const [backupMsg, setBackupMsg] = useState('');
+  const [vaultHealth, setVaultHealth] = useState<VaultHealthReport | null>(null);
   const [favorites, setFavorites] = useState<string[]>(() => readLocal('velocity_favs', []));
   const [recent, setRecent] = useState<string[]>(() => readLocal('velocity_recent', []));
   const [previewComingSoon, setPreviewComingSoon] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const railRef = useRef<HTMLDivElement>(null);
+
+  const scrollRailBy = (dx: number) => {
+    if (railRef.current) railRef.current.scrollLeft += dx;
+  };
+
+  // Convert vertical wheel over horizontal rail into instant horizontal scroll across all themes
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [theme, activeToolId]);
+
+  useEffect(() => {
+    void hydrateVaultMirror();
+  }, []);
+
+  useEffect(() => {
+    if (!backupOpen) return;
+    let alive = true;
+    void getVaultHealth().then((report) => {
+      if (alive) setVaultHealth(report);
+    });
+    return () => { alive = false; };
+  }, [backupOpen]);
 
   useEffect(() => {
     setPreviewComingSoon(false);
+    setGuideOpen(false);
+    const activeEl = railRef.current?.querySelector('[data-active-sib="true"]');
+    if (activeEl instanceof HTMLElement) {
+      activeEl.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
   }, [activeToolId]);
 
   useEffect(() => {
@@ -87,11 +147,11 @@ function VelocityShell() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const count = importAllVelocityData(await file.text());
-      setBackupMsg(`Restored ${count} local stores! Reloading...`);
+      const count = await importVaultBackupFile(file);
+      setBackupMsg(`Restored ${count} vault stores! Reloading...`);
       setTimeout(() => window.location.reload(), 800);
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Invalid backup JSON');
+      setBackupMsg(err instanceof Error ? err.message : 'Invalid backup file');
     }
   };
 
@@ -105,6 +165,7 @@ function VelocityShell() {
   }, [activeTool]);
 
   return (
+    <ThemeProvider theme={theme}>
     <ToolHandoffProvider onOpenTool={openTool}>
     <div className="min-h-screen flex flex-col">
       <TopNavbar
@@ -120,7 +181,6 @@ function VelocityShell() {
           setActiveToolId(null);
           window.location.hash = '';
         }}
-        onOpenBackup={() => setBackupOpen(true)}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
@@ -153,38 +213,116 @@ function VelocityShell() {
                 </div>
 
                 <span
-                  style={{ backgroundColor: 'var(--cat-productivity)', color: '#111' }}
+                  style={{ backgroundColor: 'var(--cat-productivity)', color: 'var(--cat-fg)' }}
                   className="rounded-full border border-[var(--border-strong)] px-2.5 py-0.5 font-mono text-[10px] font-bold"
                 >
-                  100% Local • Zero Uploads
+                  {activeTool.category === 'downloads' ? 'Local yt-dlp / FFmpeg Planned' : '100% Local • Zero Uploads'}
                 </span>
               </div>
 
-              {/* Horizontal Sibling Tool Switcher (1-click switching inside the active category!) */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                {siblingTools.map((sib) => {
-                  const active = sib.id === activeTool.id;
-                  return (
-                    <button
-                      key={sib.id}
-                      onClick={() => openTool(sib.id)}
-                      style={
-                        active
-                          ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
-                          : { backgroundColor: 'var(--bg-card)' }
-                      }
-                      className="v-btn shrink-0 px-2.5 py-1 text-[11.5px] font-bold inline-flex items-center gap-1"
+              {/* Horizontal Sibling Tool Switcher: Fast zero-scrollbar rail across all themes */}
+              {theme === 'doodle' ? (
+                <div className="relative flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollRailBy(-240)}
+                    aria-label="Scroll tools left"
+                    style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', borderColor: 'var(--border-strong)' }}
+                    className="v-btn hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+
+                  <div className="relative flex-1 min-w-0">
+                    <div
+                      ref={railRef}
+                      className="vel-rail-hide-scroll flex items-center gap-2 overflow-x-auto py-0.5 px-0.5"
                     >
-                      <span>{sib.name}</span>
-                      {sib.comingSoon && (
-                        <span className="rounded bg-amber-500/20 px-1 py-0.5 font-mono text-[8.5px] font-black uppercase text-amber-600 dark:text-amber-300">
-                          Soon
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                      {siblingTools.map((sib) => {
+                        const active = sib.id === activeTool.id;
+                        return (
+                          <button
+                            key={sib.id}
+                            data-active-sib={active ? 'true' : undefined}
+                            onClick={() => openTool(sib.id)}
+                            style={
+                              active
+                                ? {
+                                    backgroundColor: 'var(--accent)',
+                                    color: 'var(--accent-fg)',
+                                    borderColor: 'var(--border-strong)',
+                                    boxShadow: '2px 2px 0px #18181b',
+                                  }
+                                : {
+                                    backgroundColor: 'var(--bg-card)',
+                                    color: 'var(--text-main)',
+                                    borderColor: 'var(--border-strong)',
+                                    boxShadow: '2px 2px 0px #18181b',
+                                  }
+                            }
+                            className={`shrink-0 rounded-xl border-[1.5px] px-3 py-1.5 text-[11.5px] font-extrabold inline-flex items-center gap-1.5 transition-colors duration-100 ${
+                              active ? '' : 'hover:bg-[var(--bg-muted)]'
+                            }`}
+                          >
+                            {active && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+                            <span>{sib.name}</span>
+                            {sib.comingSoon && (
+                              <span
+                                style={{
+                                  backgroundColor: active ? 'rgba(255,255,255,0.2)' : 'rgba(245, 158, 11, 0.16)',
+                                  color: active ? '#ffffff' : '#b45309',
+                                }}
+                                className="rounded px-1 py-0.5 font-mono text-[8.5px] font-black uppercase"
+                              >
+                                Soon
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollRailBy(240)}
+                    aria-label="Scroll tools right"
+                    style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', borderColor: 'var(--border-strong)' }}
+                    className="v-btn hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div
+                  ref={railRef}
+                  className="vel-rail-hide-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                >
+                  {siblingTools.map((sib) => {
+                    const active = sib.id === activeTool.id;
+                    return (
+                      <button
+                        key={sib.id}
+                        data-active-sib={active ? 'true' : undefined}
+                        onClick={() => openTool(sib.id)}
+                        style={
+                          active
+                            ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
+                            : { backgroundColor: 'var(--bg-card)' }
+                        }
+                        className="v-btn shrink-0 px-2.5 py-1 text-[11.5px] font-bold inline-flex items-center gap-1"
+                      >
+                        <span>{sib.name}</span>
+                        {sib.comingSoon && (
+                          <span className="rounded bg-amber-500/20 px-1 py-0.5 font-mono text-[8.5px] font-black uppercase text-amber-600 dark:text-amber-300">
+                            Soon
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Tool Header Card */}
@@ -217,6 +355,21 @@ function VelocityShell() {
                     >
                       <Star className={`h-3.5 w-3.5 ${favorites.includes(activeTool.id) ? 'fill-amber-400 text-amber-500' : ''}`} />
                     </button>
+                    {theme === 'doodle' && (
+                      <button
+                        type="button"
+                        onClick={() => setGuideOpen((v) => !v)}
+                        style={
+                          guideOpen
+                            ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
+                            : { backgroundColor: 'var(--bg-muted)', color: 'var(--text-main)' }
+                        }
+                        className="v-btn inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-extrabold"
+                      >
+                        <HelpCircle className="h-3.5 w-3.5" />
+                        <span>How to use</span>
+                      </button>
+                    )}
                   </div>
                   <p style={{ color: 'var(--text-muted)' }} className="mt-0.5 text-xs">{activeTool.description}</p>
                 </div>
@@ -244,6 +397,56 @@ function VelocityShell() {
                 </div>
               )}
             </div>
+
+            {/* Doodle Exclusive Beginner 3-Step Guide Drawer */}
+            {theme === 'doodle' && guideOpen && (() => {
+              const guide = getToolGuide(activeTool);
+              return (
+                <div
+                  style={{
+                    backgroundColor: `color-mix(in srgb, var(--cat-${activeTool.category}) 12%, var(--bg-card))`,
+                    borderColor: 'var(--border-strong)',
+                  }}
+                  className="v-card p-4 space-y-3 animate-enter"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-black">
+                      <HelpCircle className="h-4 w-4 text-[var(--accent)]" />
+                      Quick 3-Step Guide — {activeTool.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setGuideOpen(false)}
+                      className="rounded-lg p-1 hover:bg-black/5"
+                      aria-label="Close guide"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
+                    {guide.steps.map((step, idx) => (
+                      <div
+                        key={idx}
+                        style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-app)' }}
+                        className="flex items-start gap-2.5 rounded-xl border p-3"
+                      >
+                        <span
+                          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-black"
+                        >
+                          {idx + 1}
+                        </span>
+                        <span className="font-semibold leading-snug">{step}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    <Lightbulb className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                    <span>Tip: {guide.tip}</span>
+                  </div>
+                </div>
+              );
+            })()}
 
             {activeTool.comingSoon && !previewComingSoon ? (
               <div className="v-card p-6 sm:p-8 text-center space-y-4">
@@ -300,37 +503,137 @@ function VelocityShell() {
         )}
       </main>
 
+      {/* Quiet minimal bottom bar so Backup / Changelog stay reachable with zero Navbar clutter */}
+      <footer style={{ borderColor: 'var(--border-app)', color: 'var(--text-muted)' }} className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 border-t px-4 py-4 text-[11px] sm:px-6">
+        <span>Velocity Studio • 100% Local</span>
+        <div className="flex items-center gap-3 font-semibold">
+          <button type="button" onClick={() => setBackupOpen(true)} className="hover:underline">
+            Local Vault &amp; Backup
+          </button>
+          <a href="./changelog.html" target="_blank" rel="noopener noreferrer" className="hover:underline">
+            Changelog ↗
+          </a>
+        </div>
+      </footer>
+
       {/* Backup Modal */}
       {backupOpen && (
         <div
           onClick={() => setBackupOpen(false)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
         >
-          <div onClick={(e) => e.stopPropagation()} className="v-card w-full max-w-md p-5 space-y-4">
+          <div onClick={(e) => e.stopPropagation()} className="v-card w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black">100% Local Data & Backup</h3>
+              <h3 className="flex items-center gap-2 text-sm font-black">
+                <Database className="h-4 w-4 text-[var(--accent)]" /> Local Vault & Backup
+              </h3>
               <button onClick={() => setBackupOpen(false)}><X className="h-4 w-4" /></button>
             </div>
             <p style={{ color: 'var(--text-muted)' }} className="text-xs">
-              Every note, to-do, habit heatmap, invoice, inventory item, CRM contact & encrypted vault entry stays in your browser. Export or restore a JSON snapshot anytime.
+              Hot preferences live in localStorage while notes, logs & multi-year shards mirror to compressed IndexedDB Vault. Export gzip snapshots or save directly to a local/OneDrive folder.
             </p>
-            <div className="flex flex-wrap gap-2.5">
+
+            {vaultHealth && (
+              <div style={{ backgroundColor: 'var(--bg-muted)' }} className="rounded-xl border border-[var(--border-app)] p-3 space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold">Vault Footprint</span>
+                  <span className="font-mono font-bold text-emerald-500">
+                    {formatBytes(vaultHealth.vaultStoredBytes || vaultHealth.localStorageBytes)}
+                    {vaultHealth.savingsPercent > 0 ? ` (${vaultHealth.savingsPercent}% gzipped)` : ''}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                  <div className="rounded-lg border border-[var(--border-app)] bg-[var(--bg-card)] px-2.5 py-1.5">
+                    <div style={{ color: 'var(--text-muted)' }}>Hot Local</div>
+                    <div className="font-mono font-bold">{formatBytes(vaultHealth.localStorageBytes)}</div>
+                  </div>
+                  <div className="rounded-lg border border-[var(--border-app)] bg-[var(--bg-card)] px-2.5 py-1.5">
+                    <div style={{ color: 'var(--text-muted)' }}>IDB Shards</div>
+                    <div className="font-mono font-bold">{vaultHealth.recordCount} keys</div>
+                  </div>
+                  <div className="rounded-lg border border-[var(--border-app)] bg-[var(--bg-card)] px-2.5 py-1.5">
+                    <div style={{ color: 'var(--text-muted)' }}>Browser Quota</div>
+                    <div className="font-mono font-bold">
+                      {vaultHealth.browserQuotaBytes ? formatBytes(vaultHealth.browserQuotaBytes, 1) : 'N/A'}
+                    </div>
+                  </div>
+                </div>
+
+                {vaultHealth.breakdown.length > 0 && (
+                  <div className="space-y-1 pt-1">
+                    <div style={{ color: 'var(--text-muted)' }} className="text-[10px] font-bold uppercase tracking-wider">Largest Stores</div>
+                    {vaultHealth.breakdown.slice(0, 4).map((b) => (
+                      <div key={b.key} className="flex items-center justify-between text-[11px]">
+                        <span className="truncate font-mono">{b.key}</span>
+                        <span className="font-mono opacity-80">
+                          {formatBytes(b.storedBytes)}{b.compressed ? ` (raw ${formatBytes(b.rawBytes)})` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {vaultHealth.supportedPersistApi && (
+                  <div className="flex items-center justify-between pt-1 border-t border-[var(--border-app)]">
+                    <span className="flex items-center gap-1.5 text-[11px]">
+                      <ShieldCheck className={`h-3.5 w-3.5 ${vaultHealth.persisted ? 'text-emerald-500' : 'text-amber-500'}`} />
+                      {vaultHealth.persisted ? 'Protected from browser auto-eviction' : 'Browser eviction lock not enabled'}
+                    </span>
+                    {!vaultHealth.persisted && (
+                      <button
+                        onClick={async () => {
+                          const ok = await requestPersistentStorage();
+                          const next = await getVaultHealth();
+                          setVaultHealth(next);
+                          showToast(ok ? 'Persistent storage lock enabled!' : 'Browser declined persistent lock', ok ? 'success' : 'info');
+                        }}
+                        className="rounded-lg border border-[var(--border-strong)] px-2 py-0.5 text-[11px] font-bold hover:border-[var(--accent)]"
+                      >
+                        Protect
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
               <button
-                onClick={() => {
-                  downloadText(exportAllVelocityData(), `velocity-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
-                  setBackupMsg('Backup JSON downloaded.');
-                  showToast('Backup exported');
+                onClick={async () => {
+                  const snap = await exportAllVelocityDataAsync();
+                  const dateTag = new Date().toISOString().slice(0, 10);
+                  downloadBlob(snap.compressedBlob, `velocity-vault-${dateTag}.${snap.ext}`);
+                  setBackupMsg(`Exported ${formatBytes(snap.compressedBytes)} compressed (${formatBytes(snap.rawBytes)} raw).`);
+                  showToast('Compressed vault exported');
                 }}
-                className="v-btn-accent flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs"
+                className="v-btn-accent inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs"
               >
-                <Download className="h-3.5 w-3.5" /> Export Backup
+                <Download className="h-3.5 w-3.5" /> Export .velvault.gz
+              </button>
+              <button
+                onClick={async () => {
+                  const snap = await exportAllVelocityDataAsync();
+                  const dateTag = new Date().toISOString().slice(0, 10);
+                  const res = await saveVaultBlobToDiskFile(snap.compressedBlob, `velocity-vault-${dateTag}.${snap.ext}`);
+                  if (res === 'saved') {
+                    setBackupMsg('Saved compressed vault directly to disk folder.');
+                    showToast('Synced to disk');
+                  } else if (res === 'unsupported') {
+                    downloadText(snap.jsonString, `velocity-backup-${dateTag}.json`, 'application/json');
+                    setBackupMsg('Direct picker unavailable here — exported readable .json instead.');
+                  }
+                }}
+                style={{ backgroundColor: 'var(--bg-muted)' }}
+                className="v-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold"
+              >
+                <FolderSync className="h-3.5 w-3.5" /> {vaultHealth?.supportedDiskPicker ? 'Save to Disk / OneDrive' : 'Export Readable .json'}
               </button>
               <label
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn flex-1 cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold"
+                className="v-btn col-span-2 cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold"
               >
-                <Upload className="h-3.5 w-3.5" /> Restore JSON
-                <input type="file" accept=".json,application/json" onChange={handleImport} className="hidden" />
+                <Upload className="h-3.5 w-3.5" /> Restore .velvault.gz or .json
+                <input type="file" accept=".gz,.velvault.gz,.json,application/gzip,application/json" onChange={handleImport} className="hidden" />
               </label>
             </div>
             {backupMsg && <p className="text-xs font-bold text-emerald-500">{backupMsg}</p>}
@@ -339,6 +642,7 @@ function VelocityShell() {
       )}
     </div>
     </ToolHandoffProvider>
+    </ThemeProvider>
   );
 }
 
