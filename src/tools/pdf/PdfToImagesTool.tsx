@@ -109,8 +109,10 @@ export const PdfToImagesTool: React.FC = () => {
     detail: '',
   });
   const [zipping, setZipping] = useState(false);
+  const [mobileSetupOpen, setMobileSetupOpen] = useState(false);
 
   const thumbAbortRef = useRef<AbortController | null>(null);
+  const changePdfInputRef = useRef<HTMLInputElement>(null);
   const renderCancelRef = useRef(false);
   const uidSeq = useRef(0);
   const renderedUrlsRef = useRef<Set<string>>(new Set());
@@ -545,16 +547,30 @@ export const PdfToImagesTool: React.FC = () => {
   const zoomOut = zoomItem ? renderedByUid[zoomItem.uid] : undefined;
 
   return (
-    <div className="space-y-4">
-      <Dropzone
+    <div className="space-y-3.5 sm:space-y-4">
+      <input
+        ref={changePdfInputRef}
+        type="file"
         accept=".pdf,application/pdf"
-        compact={Boolean(file)}
-        onFiles={(fs) => {
-          if (fs[0]) void loadPdf(fs[0]);
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void loadPdf(f);
+          e.target.value = '';
         }}
-        title={file ? 'Load another PDF to convert pages into images' : 'Drop a PDF to extract high-res PNG, JPG, or WebP images'}
-        subtitle="Preview pages first • Select ranges • Crop or rotate before export • Custom names & ZIP archive • 100% local"
       />
+
+      <div className={file ? 'hidden sm:block' : ''}>
+        <Dropzone
+          accept=".pdf,application/pdf"
+          compact={Boolean(file)}
+          onFiles={(fs) => {
+            if (fs[0]) void loadPdf(fs[0]);
+          }}
+          title={file ? 'Load another PDF to convert pages into images' : 'Drop a PDF to extract high-res PNG, JPG, or WebP images'}
+          subtitle="Preview pages first • Select ranges • Crop or rotate before export • Custom names & ZIP archive • 100% local"
+        />
+      </div>
 
       {err && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-500">
@@ -657,9 +673,31 @@ export const PdfToImagesTool: React.FC = () => {
                     Clear {excludedCount} excluded
                   </button>
                 )}
+                <div className="flex sm:hidden items-center gap-1.5 ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => changePdfInputRef.current?.click()}
+                    style={{ backgroundColor: 'var(--bg-muted)' }}
+                    className="v-btn px-2 py-1 text-[11px] font-bold"
+                  >
+                    Change
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileSetupOpen((v) => !v)}
+                    style={
+                      mobileSetupOpen
+                        ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
+                        : { backgroundColor: 'var(--bg-muted)' }
+                    }
+                    className="v-btn px-2.5 py-1 text-[11px] font-extrabold"
+                  >
+                    {mobileSetupOpen ? 'Hide' : 'Format & Tools'}
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="hidden md:flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={renderProgress.active || targetPagesForExport.length === 0}
@@ -678,11 +716,13 @@ export const PdfToImagesTool: React.FC = () => {
               </div>
             </div>
 
-            {/* Format, DPI, Quality & Naming Bar */}
-            <div
-              style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-              className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-3 py-2 text-xs"
-            >
+            {/* Format, DPI, Naming & Batch Tools (collapsible on phones) */}
+            <div className={`${mobileSetupOpen ? 'block' : 'hidden'} md:block space-y-2.5`}>
+              {/* Format, DPI, Quality & Naming Bar */}
+              <div
+                style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-3 py-2 text-xs"
+              >
               <label className="flex items-center gap-1.5 font-bold">
                 Format:
                 <select
@@ -872,6 +912,7 @@ export const PdfToImagesTool: React.FC = () => {
                   <Minimize2 className="h-3 w-3" /> Compress PDF
                 </button>
               </div>
+            </div>
             </div>
           </div>
 

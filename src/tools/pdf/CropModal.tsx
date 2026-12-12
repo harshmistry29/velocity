@@ -216,33 +216,40 @@ export const CropModal: React.FC<CropModalProps> = ({
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-0 sm:p-4 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="v-card flex max-h-[94dvh] sm:max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden shadow-2xl"
+        className="v-card flex h-[100dvh] sm:h-auto sm:max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-none! sm:rounded-[var(--radius-card)]! shadow-2xl"
       >
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-app)] px-3 sm:px-4 py-2 sm:py-2.5">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-            <Crop className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-app)] px-3 sm:px-4 py-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              style={{ backgroundColor: 'var(--bg-muted)' }}
+              className="v-btn sm:hidden p-1.5 shrink-0"
+              aria-label="Close cropper"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <Crop className="hidden sm:block h-4 w-4 shrink-0 text-[var(--accent)]" />
             <span className="truncate text-xs sm:text-sm font-black">{positionLabel}</span>
             <span
               style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)' }}
-              className="rounded px-2 py-0.5 font-mono text-[10.5px] font-bold"
+              className="hidden sm:inline rounded px-2 py-0.5 font-mono text-[10.5px] font-bold shrink-0"
             >
               {croppedPtW} × {croppedPtH} pt
             </span>
             {loadingHiRes && (
-              <span style={{ color: 'var(--text-muted)' }} className="inline-flex items-center gap-1 text-[10.5px]">
-                <Loader2 className="h-3 w-3 animate-spin" /> Enhancing...
-              </span>
+              <Loader2 style={{ color: 'var(--text-muted)' }} className="h-3.5 w-3.5 animate-spin shrink-0" />
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {onStepPage && (
-              <div className="flex items-center gap-1 mr-1">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   disabled={!canPrev}
@@ -251,7 +258,7 @@ export const CropModal: React.FC<CropModalProps> = ({
                   style={{ backgroundColor: 'var(--bg-muted)' }}
                   className="v-btn p-1.5 disabled:opacity-30"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <ChevronLeft className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
                 <button
                   type="button"
@@ -261,7 +268,7 @@ export const CropModal: React.FC<CropModalProps> = ({
                   style={{ backgroundColor: 'var(--bg-muted)' }}
                   className="v-btn p-1.5 disabled:opacity-30"
                 >
-                  <ChevronRight className="h-3.5 w-3.5" />
+                  <ChevronRight className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
               </div>
             )}
@@ -269,23 +276,25 @@ export const CropModal: React.FC<CropModalProps> = ({
               type="button"
               onClick={() => handleRotate(-90)}
               style={{ backgroundColor: 'var(--bg-muted)' }}
-              className="v-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold"
+              className="v-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-1 text-xs font-bold"
+              title="Rotate left"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> -90°
+              <RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">-90°</span>
             </button>
             <button
               type="button"
               onClick={() => handleRotate(90)}
               style={{ backgroundColor: 'var(--bg-muted)' }}
-              className="v-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold"
+              className="v-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-1 text-xs font-bold"
+              title="Rotate right"
             >
-              <RotateCw className="h-3.5 w-3.5" /> +90°
+              <RotateCw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">+90°</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               style={{ backgroundColor: 'var(--bg-muted)' }}
-              className="v-btn p-1.5"
+              className="v-btn hidden sm:inline-flex p-1.5"
             >
               <X className="h-4 w-4" />
             </button>
@@ -293,25 +302,39 @@ export const CropModal: React.FC<CropModalProps> = ({
         </div>
 
         {/* Main body */}
-        <div className="grid flex-1 gap-3 sm:gap-4 overflow-y-auto p-3 sm:p-4 md:grid-cols-[1fr_255px]">
-          {/* Interactive visual crop canvas */}
+        <div className="flex flex-col md:grid flex-1 min-h-0 gap-0 md:gap-4 md:overflow-y-auto md:p-4 md:grid-cols-[1fr_255px]">
+          {/* Interactive visual crop canvas (plenty of outer padding so edge handles never clip!) */}
           <div
             style={{ backgroundColor: 'var(--bg-muted)' }}
-            className="flex min-h-[220px] sm:min-h-[280px] items-center justify-center rounded-xl border border-[var(--border-app)] p-2.5 sm:p-3 overflow-hidden"
+            className="flex flex-1 min-h-0 md:min-h-[280px] items-center justify-center md:rounded-xl md:border border-[var(--border-app)] p-6 sm:p-5 overflow-hidden"
           >
             {displayUrl ? (
               <div
                 ref={stageRef}
-                className="relative inline-block max-h-[44vh] sm:max-h-[56vh] select-none overflow-hidden rounded shadow-lg touch-none"
+                className="relative inline-block select-none rounded shadow-lg touch-none"
               >
                 <img
                   src={displayUrl}
                   alt={positionLabel}
                   draggable={false}
-                  className="block max-h-[44vh] sm:max-h-[56vh] w-auto max-w-full pointer-events-none"
+                  className="block max-h-[50dvh] md:max-h-[56vh] w-auto max-w-[78vw] md:max-w-full rounded pointer-events-none"
                 />
 
-                {/* Crop selection overlay */}
+                {/* Inner clipped scrim so dark vignette never leaks outside image, while handles remain 100% unclipped */}
+                <div className="pointer-events-none absolute inset-0 overflow-hidden rounded">
+                  <div
+                    style={{
+                      left: `${crop.left * 100}%`,
+                      top: `${crop.top * 100}%`,
+                      width: `${(crop.right - crop.left) * 100}%`,
+                      height: `${(crop.bottom - crop.top) * 100}%`,
+                      boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.54)',
+                    }}
+                    className="absolute"
+                  />
+                </div>
+
+                {/* Crop selection overlay + large touch-friendly unclipped handles */}
                 <div
                   onPointerDown={(e) => startDrag('move', e)}
                   style={{
@@ -319,7 +342,6 @@ export const CropModal: React.FC<CropModalProps> = ({
                     top: `${crop.top * 100}%`,
                     width: `${(crop.right - crop.left) * 100}%`,
                     height: `${(crop.bottom - crop.top) * 100}%`,
-                    boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.52)',
                   }}
                   className="absolute cursor-move border-2 border-amber-400 touch-none"
                 >
@@ -331,21 +353,23 @@ export const CropModal: React.FC<CropModalProps> = ({
 
                   {(
                     [
-                      ['nw', '-top-2.5 -left-2.5 sm:-top-1.5 sm:-left-1.5 cursor-nwse-resize'],
-                      ['ne', '-top-2.5 -right-2.5 sm:-top-1.5 sm:-right-1.5 cursor-nesw-resize'],
-                      ['sw', '-bottom-2.5 -left-2.5 sm:-bottom-1.5 sm:-left-1.5 cursor-nesw-resize'],
-                      ['se', '-bottom-2.5 -right-2.5 sm:-bottom-1.5 sm:-right-1.5 cursor-nwse-resize'],
-                      ['n', '-top-2.5 sm:-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                      ['s', '-bottom-2.5 sm:-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                      ['w', 'top-1/2 -left-2.5 sm:-left-1.5 -translate-y-1/2 cursor-ew-resize'],
-                      ['e', 'top-1/2 -right-2.5 sm:-right-1.5 -translate-y-1/2 cursor-ew-resize'],
+                      ['nw', '-top-4 -left-4 cursor-nwse-resize'],
+                      ['ne', '-top-4 -right-4 cursor-nesw-resize'],
+                      ['sw', '-bottom-4 -left-4 cursor-nesw-resize'],
+                      ['se', '-bottom-4 -right-4 cursor-nwse-resize'],
+                      ['n', '-top-4 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                      ['s', '-bottom-4 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                      ['w', 'top-1/2 -left-4 -translate-y-1/2 cursor-ew-resize'],
+                      ['e', 'top-1/2 -right-4 -translate-y-1/2 cursor-ew-resize'],
                     ] as [DragMode, string][]
                   ).map(([handleMode, posCls]) => (
                     <div
                       key={handleMode}
                       onPointerDown={(e) => startDrag(handleMode, e)}
-                      className={`absolute h-5 w-5 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow touch-none ${posCls}`}
-                    />
+                      className={`absolute flex h-8 w-8 items-center justify-center touch-none ${posCls}`}
+                    >
+                      <span className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow-md" />
+                    </div>
                   ))}
                 </div>
               </div>
@@ -357,8 +381,64 @@ export const CropModal: React.FC<CropModalProps> = ({
             )}
           </div>
 
-          {/* Right sidebar: presets & apply */}
-          <div className="flex flex-col justify-between gap-3 text-xs">
+          {/* Mobile Compact Quick Bar + Pinned Apply Dock */}
+          <div className="md:hidden shrink-0 border-t border-[var(--border-app)] bg-[var(--bg-card)] px-3 py-2.5 space-y-2.5 vel-safe-bottom">
+            <div className="vel-rail-hide-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+              {[
+                { label: 'Full Page', fn: () => setCrop({ ...FULL_CROP }) },
+                { label: 'Trim 5%', fn: () => applyPresetMargin(5) },
+                { label: 'Trim 10%', fn: () => applyPresetMargin(10) },
+                { label: 'Trim 15%', fn: () => applyPresetMargin(15) },
+                { label: 'Left ½', fn: () => setCrop({ left: 0, top: 0, right: 0.5, bottom: 1 }) },
+                { label: 'Right ½', fn: () => setCrop({ left: 0.5, top: 0, right: 1, bottom: 1 }) },
+                { label: 'Top ½', fn: () => setCrop({ left: 0, top: 0, right: 1, bottom: 0.5 }) },
+                { label: 'Bottom ½', fn: () => setCrop({ left: 0, top: 0.5, right: 1, bottom: 1 }) },
+              ].map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={p.fn}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 px-2.5 py-1.5 font-bold"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onApply('single', normalizedResult, rot)}
+                className="v-btn-accent flex-1 px-3 py-2.5 text-xs font-extrabold"
+              >
+                Apply This Page
+              </button>
+              {selectedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onApply('selected', normalizedResult, rot)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 px-3 py-2.5 text-xs font-bold"
+                >
+                  Selected ({selectedCount})
+                </button>
+              )}
+              {totalActiveCount > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onApply('all', normalizedResult, rot)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 px-3 py-2.5 text-xs font-bold"
+                >
+                  All ({totalActiveCount})
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop Right Sidebar: Presets, Fine Sliders & Apply */}
+          <div className="hidden md:flex flex-col justify-between gap-3 text-xs">
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="font-extrabold">Quick Crop Presets</div>

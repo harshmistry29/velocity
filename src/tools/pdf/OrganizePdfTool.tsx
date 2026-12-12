@@ -24,6 +24,7 @@ import {
   RotateCcw,
   RotateCw,
   Scissors,
+  SlidersHorizontal,
   Sparkles,
   Stamp,
   Trash2,
@@ -108,6 +109,7 @@ export const OrganizePdfTool: React.FC = () => {
   const [justMovedUid, setJustMovedUid] = useState<string | null>(null);
   const [movingUid, setMovingUid] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileMode, setMobileMode] = useState<'crop' | 'reorder' | 'rotate' | 'delete' | 'select'>('crop');
 
   const [jumpEditUid, setJumpEditUid] = useState<string | null>(null);
   const [jumpValue, setJumpValue] = useState('');
@@ -759,9 +761,9 @@ export const OrganizePdfTool: React.FC = () => {
   }, [dragIdx, dropTarget, items]);
 
   return (
-    <div className="space-y-5">
-      {/* Workflow steps */}
-      <div className="vel-rail-hide-scroll flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 text-[11px] font-bold">
+    <div className="space-y-3 sm:space-y-5">
+      {/* Workflow steps (desktop / before file loaded on mobile) */}
+      <div className={`${file ? 'hidden sm:flex' : 'flex'} vel-rail-hide-scroll items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 text-[11px] font-bold`}>
         {[
           { step: '1', label: 'Load PDF', short: 'Load', active: !file, done: !!file },
           {
@@ -799,17 +801,19 @@ export const OrganizePdfTool: React.FC = () => {
         ))}
       </div>
 
-      <Dropzone
-        accept=".pdf,application/pdf"
-        compact={!!file}
-        onFiles={(fs) => void loadFile(fs[0])}
-        title={
-          file
-            ? 'Load a different PDF to organize'
-            : 'Drop a PDF to arrange, delete, extract, rotate, crop & resize pages'
-        }
-        subtitle="Drag cards between pages to slide & insert • Click dustbin to mark excluded (Restore or Remove Now) • 100% local"
-      />
+      <div className={file ? 'hidden sm:block' : ''}>
+        <Dropzone
+          accept=".pdf,application/pdf"
+          compact={!!file}
+          onFiles={(fs) => void loadFile(fs[0])}
+          title={
+            file
+              ? 'Load a different PDF to organize'
+              : 'Drop a PDF to arrange, delete, extract, rotate, crop & resize pages'
+          }
+          subtitle="Drag cards between pages to slide & insert • Click dustbin to mark excluded (Restore or Remove Now) • 100% local"
+        />
+      </div>
 
       {err && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-500">
@@ -938,9 +942,162 @@ export const OrganizePdfTool: React.FC = () => {
 
       {/* Main Organize Workspace */}
       {file && (
-        <div className="v-card p-3 sm:p-5 space-y-3 sm:space-y-4">
-          {/* File Status & Export Row */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-app)] pb-3 sm:pb-3.5">
+        <div className="v-card p-2.5 sm:p-5 space-y-2.5 sm:space-y-4">
+          {/* Mobile Ultra-Simple Studio Header (< md) */}
+          <div className="md:hidden space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 flex items-center gap-1.5">
+                <span className="truncate text-xs font-black">{file.name}</span>
+                <span
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="shrink-0 rounded-full border border-[var(--border-app)] px-2 py-0.5 font-mono text-[10px] font-bold"
+                >
+                  {activeItems.length}p
+                </span>
+                {excludedItems.length > 0 && (
+                  <span className="shrink-0 rounded-full bg-rose-500/12 px-1.5 py-0.5 font-mono text-[10px] font-bold text-rose-500">
+                    -{excludedItems.length}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {history.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleUndo}
+                    style={{ backgroundColor: 'var(--bg-muted)' }}
+                    className="v-btn p-1.5"
+                    aria-label="Undo"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((v) => !v)}
+                  style={
+                    moreOpen
+                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
+                      : { backgroundColor: 'var(--bg-muted)' }
+                  }
+                  className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-extrabold"
+                >
+                  <SlidersHorizontal className="h-3 w-3" /> Tools
+                </button>
+              </div>
+            </div>
+
+            {/* Clean Tap-Action Mode Strip */}
+            <div className="vel-rail-hide-scroll flex items-center gap-1 overflow-x-auto pb-0.5 text-[11px]">
+              {(
+                [
+                  ['crop', 'Tap: Crop', Crop],
+                  ['reorder', 'Move', ArrowLeftRight],
+                  ['rotate', 'Rotate', RotateCw],
+                  ['delete', 'Delete', Trash2],
+                  ['select', 'Select', Check],
+                ] as const
+              ).map(([mId, mLabel, Icon]) => {
+                const active = mobileMode === mId;
+                return (
+                  <button
+                    key={mId}
+                    type="button"
+                    onClick={() => {
+                      setMobileMode(mId);
+                      if (mId !== 'reorder') setMovingUid(null);
+                    }}
+                    style={
+                      active
+                        ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
+                        : { backgroundColor: 'var(--bg-muted)' }
+                    }
+                    className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-extrabold"
+                  >
+                    <Icon className="h-3 w-3" />
+                    <span>{mLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Quick Select Bar when in Select Mode */}
+            {mobileMode === 'select' && (
+              <div className="vel-rail-hide-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px] animate-enter">
+                <button type="button" onClick={selectAllActive} style={{ backgroundColor: 'var(--bg-muted)' }} className="v-btn shrink-0 px-2.5 py-1 font-bold">All ({activeItems.length})</button>
+                <button type="button" onClick={() => selectOddEven('odd')} style={{ backgroundColor: 'var(--bg-muted)' }} className="v-btn shrink-0 px-2.5 py-1 font-bold">Odd</button>
+                <button type="button" onClick={() => selectOddEven('even')} style={{ backgroundColor: 'var(--bg-muted)' }} className="v-btn shrink-0 px-2.5 py-1 font-bold">Even</button>
+                {selectedUids.size > 0 && (
+                  <button type="button" onClick={clearSelection} style={{ backgroundColor: 'var(--bg-muted)' }} className="v-btn shrink-0 px-2.5 py-1 font-bold text-rose-500">Clear</button>
+                )}
+              </div>
+            )}
+
+            {/* Collapsible Mobile Tools & Output Drawer */}
+            {moreOpen && (
+              <div className="rounded-xl border border-[var(--border-app)] bg-[var(--bg-muted)]/60 p-2.5 space-y-2.5 text-xs animate-enter">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={outputName}
+                    onChange={(e) => setOutputName(e.target.value)}
+                    aria-label="Output filename"
+                    placeholder="output.pdf"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 font-mono text-xs"
+                  />
+                  <div className="flex items-center gap-0.5 rounded-lg border border-[var(--border-app)] bg-[var(--bg-card)] p-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setDensity('comfort')}
+                      style={density === 'comfort' ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' } : {}}
+                      className="rounded-md px-2 py-1 text-[10.5px] font-bold"
+                    >
+                      2×
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDensity('compact')}
+                      style={density === 'compact' ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' } : {}}
+                      className="rounded-md px-2 py-1 text-[10.5px] font-bold"
+                    >
+                      3×
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" disabled={busy || activeItems.length === 0} onClick={() => { setMoreOpen(false); setResizeOpen(true); }} style={{ backgroundColor: 'var(--bg-card)' }} className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold">
+                    <Maximize2 className="h-3.5 w-3.5" /> Resize Pages
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => insertBlankPage()} style={{ backgroundColor: 'var(--bg-card)' }} className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold">
+                    <FilePlus2 className="h-3.5 w-3.5" /> + Blank Page
+                  </button>
+                  <button type="button" disabled={busy || items.length < 2} onClick={() => commitChange([...items].reverse())} style={{ backgroundColor: 'var(--bg-card)' }} className="v-btn px-2.5 py-1.5 font-bold disabled:opacity-40">
+                    Reverse All
+                  </button>
+                  {excludedItems.length > 0 && (
+                    <>
+                      <button type="button" disabled={busy} onClick={restoreAllExcluded} style={{ backgroundColor: 'var(--bg-card)' }} className="v-btn px-2.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+                        Restore ({excludedItems.length})
+                      </button>
+                      <button type="button" disabled={busy || activeItems.length === 0} onClick={removeAllExcluded} style={{ backgroundColor: 'var(--bg-card)' }} className="v-btn px-2.5 py-1.5 font-bold text-rose-500">
+                        Purge Excluded
+                      </button>
+                    </>
+                  )}
+                  <button type="button" disabled={busy} onClick={resetAll} style={{ backgroundColor: 'var(--bg-card)' }} className="v-btn px-2.5 py-1.5 font-bold">
+                    Reset
+                  </button>
+                  <button type="button" disabled={busy} onClick={clearFile} style={{ backgroundColor: 'var(--bg-card)' }} className="v-btn px-2.5 py-1.5 font-bold text-rose-500">
+                    Change PDF
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Desktop File Status & Export Row */}
+          <div className="hidden md:flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-app)] pb-3.5">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
               <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
                 <FileCheck2 className="h-3.5 w-3.5 shrink-0" />
@@ -999,8 +1156,8 @@ export const OrganizePdfTool: React.FC = () => {
             </div>
           </div>
 
-          {/* Selection Row — Clean single horizontal strip on mobile */}
-          <div className="flex items-center justify-between gap-2 text-[11px]">
+          {/* Desktop Selection Row */}
+          <div className="hidden md:flex items-center justify-between gap-2 text-[11px]">
             <div className="vel-rail-hide-scroll flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap py-0.5">
               <span style={{ color: 'var(--text-muted)' }} className="hidden sm:inline font-mono font-bold uppercase mr-1 shrink-0">
                 Select:
@@ -1094,7 +1251,7 @@ export const OrganizePdfTool: React.FC = () => {
             </div>
           </div>
 
-          {/* Power Action Bar — Sticky ONLY on md+, single clean horizontal strip on phones! */}
+          {/* Desktop Sticky Power Action Bar */}
           <div
             style={{
               backgroundColor:
@@ -1104,7 +1261,7 @@ export const OrganizePdfTool: React.FC = () => {
               borderColor: selectedUids.size > 0 ? 'var(--accent)' : 'var(--border-strong)',
               boxShadow: 'var(--shadow-sm)',
             }}
-            className="md:sticky md:top-[64px] z-20 rounded-xl border p-2 sm:p-2.5 text-xs backdrop-blur-md space-y-2"
+            className="hidden md:block md:sticky md:top-[64px] z-20 rounded-xl border p-2.5 text-xs backdrop-blur-md space-y-2"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="vel-rail-hide-scroll flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto flex-nowrap md:flex-wrap py-0.5">
@@ -1255,96 +1412,6 @@ export const OrganizePdfTool: React.FC = () => {
                 </button>
               </div>
             </div>
-
-            {/* Mobile Collapsible Secondary Actions Drawer */}
-            {moreOpen && (
-              <div className="md:hidden border-t border-[var(--border-app)] pt-2 space-y-2 animate-enter">
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value={rangeInput}
-                    onChange={(e) => setRangeInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && applyRangeSelect()}
-                    placeholder="Select range e.g. 1-3, 5"
-                    className="flex-1 min-w-0 px-2.5 py-1.5 font-mono text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={applyRangeSelect}
-                    style={{ backgroundColor: 'var(--bg-muted)' }}
-                    className="v-btn px-3 py-1.5 text-xs font-bold shrink-0"
-                  >
-                    Pick
-                  </button>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {excludedItems.length > 0 && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={restoreAllExcluded}
-                        style={{ backgroundColor: 'var(--bg-muted)' }}
-                        className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400"
-                      >
-                        <Undo2 className="h-3.5 w-3.5" /> Restore ({excludedItems.length})
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy || activeItems.length === 0}
-                        onClick={removeAllExcluded}
-                        style={{ backgroundColor: 'var(--bg-muted)' }}
-                        className="v-btn px-2.5 py-1.5 font-bold text-rose-500 disabled:opacity-40"
-                      >
-                        Purge Excluded
-                      </button>
-                    </>
-                  )}
-                  {selectedUids.size === 1 && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => {
-                        const uid = Array.from(selectedUids)[0];
-                        const targetIdx = items.findIndex((x) => x.uid === uid);
-                        if (targetIdx !== -1) duplicateItem(targetIdx);
-                      }}
-                      style={{ backgroundColor: 'var(--bg-muted)' }}
-                      className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
-                    >
-                      <CopyPlus className="h-3.5 w-3.5" /> Duplicate
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    disabled={busy || items.length < 2}
-                    onClick={() => commitChange([...items].reverse())}
-                    style={{ backgroundColor: 'var(--bg-muted)' }}
-                    className="v-btn px-2.5 py-1.5 font-bold disabled:opacity-40"
-                  >
-                    Reverse All
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={resetAll}
-                    style={{ backgroundColor: 'var(--bg-muted)' }}
-                    className="v-btn px-2.5 py-1.5 font-bold"
-                  >
-                    Reset
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={clearFile}
-                    style={{ backgroundColor: 'var(--bg-muted)' }}
-                    className="v-btn px-2.5 py-1.5 font-bold text-rose-500"
-                  >
-                    Change PDF
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Touch Pick-up & Move Guidance Banner */}
@@ -1654,7 +1721,7 @@ export const OrganizePdfTool: React.FC = () => {
                             ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--accent)' }
                             : { backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)' }
                         }
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[10px] font-black"
+                        className={`${mobileMode === 'select' || selectedUids.size > 0 ? 'flex' : 'hidden md:flex'} h-5 w-5 shrink-0 items-center justify-center rounded border text-[10px] font-black`}
                       >
                         {isSelected && <Check className="h-3 w-3" />}
                       </button>
@@ -1690,12 +1757,8 @@ export const OrganizePdfTool: React.FC = () => {
                           style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                           className="rounded px-1.5 py-0.5 font-mono text-[10px] font-black hover:brightness-110 whitespace-nowrap"
                         >
-                          {
-                            <>
-                              <span className="sm:hidden">P.{activePos}</span>
-                              <span className="hidden sm:inline">Page {activePos}</span>
-                            </>
-                          }
+                          <span className="sm:hidden">P.{activePos}</span>
+                          <span className="hidden sm:inline">Page {activePos}</span>
                         </button>
                       )}
 
@@ -1714,28 +1777,10 @@ export const OrganizePdfTool: React.FC = () => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMovingUid((curr) => (curr === it.uid ? null : it.uid));
-                        }}
-                        title="Pick up and tap destination page to move"
-                        style={
-                          movingUid === it.uid
-                            ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
-                            : { backgroundColor: 'var(--bg-card)' }
-                        }
-                        className="v-btn sm:hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9.5px] font-extrabold shrink-0"
-                      >
-                        <ArrowLeftRight className="h-2.5 w-2.5" />
-                        {density !== 'compact' && <span>{movingUid === it.uid ? 'Moving' : 'Move'}</span>}
-                      </button>
+                    <div className="hidden md:flex items-center gap-1 shrink-0">
                       <span
                         style={{ color: 'var(--text-muted)' }}
-                        className="hidden sm:inline cursor-grab active:cursor-grabbing p-0.5"
+                        className="cursor-grab active:cursor-grabbing p-0.5"
                         title="Drag card between pages to reorder"
                       >
                         <GripVertical className="h-3.5 w-3.5" />
@@ -1749,7 +1794,7 @@ export const OrganizePdfTool: React.FC = () => {
                           }}
                           title="Inspect & Crop Page"
                           style={{ backgroundColor: 'var(--bg-card)' }}
-                          className="v-btn hidden sm:inline-flex p-1"
+                          className="v-btn p-1"
                         >
                           <ZoomIn className="h-3 w-3" />
                         </button>
@@ -1760,7 +1805,29 @@ export const OrganizePdfTool: React.FC = () => {
                   {/* Page Thumbnail Preview */}
                   <div
                     onClick={() => {
-                      if (movingUid) {
+                      if (window.innerWidth < 768) {
+                        if (movingUid) {
+                          if (movingUid === it.uid) setMovingUid(null);
+                          else if (movingIdx !== -1) moveItemToIndex(movingIdx, idx);
+                          return;
+                        }
+                        if (mobileMode === 'reorder') {
+                          setMovingUid(it.uid);
+                          return;
+                        }
+                        if (mobileMode === 'rotate') {
+                          if (!it.isBlank) rotateSingle(it.uid, 90);
+                          return;
+                        }
+                        if (mobileMode === 'delete') {
+                          excludeSingle(it.uid);
+                          return;
+                        }
+                        if (mobileMode === 'select') {
+                          toggleSelect(it.uid, idx, false);
+                          return;
+                        }
+                      } else if (movingUid) {
                         if (movingUid === it.uid) setMovingUid(null);
                         else if (movingIdx !== -1) moveItemToIndex(movingIdx, idx);
                         return;
@@ -1847,8 +1914,54 @@ export const OrganizePdfTool: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Card Bottom Controls */}
-                  <div className="flex items-center justify-between gap-1">
+                  {/* Card Bottom Controls: Roomy 3-button row on mobile, full row on md+ */}
+                  <div className="md:hidden grid grid-cols-3 gap-1">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMovingUid((curr) => (curr === it.uid ? null : it.uid));
+                      }}
+                      title="Reorder page"
+                      style={
+                        movingUid === it.uid
+                          ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
+                          : { backgroundColor: 'var(--bg-card)' }
+                      }
+                      className="v-btn flex h-8 items-center justify-center"
+                    >
+                      <ArrowLeftRight className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || it.isBlank}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        rotateSingle(it.uid, 90);
+                      }}
+                      title="Rotate +90°"
+                      style={{ backgroundColor: 'var(--bg-card)' }}
+                      className="v-btn flex h-8 items-center justify-center disabled:opacity-30"
+                    >
+                      <RotateCw className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        excludeSingle(it.uid);
+                      }}
+                      title="Exclude page"
+                      style={{ backgroundColor: 'var(--bg-card)' }}
+                      className="v-btn flex h-8 items-center justify-center text-rose-500 disabled:opacity-30"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="hidden md:flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
@@ -1859,7 +1972,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Move left"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1.5 sm:p-1 disabled:opacity-30"
+                        className="v-btn p-1 disabled:opacity-30"
                       >
                         <ArrowLeft className="h-3 w-3" />
                       </button>
@@ -1872,7 +1985,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Move right"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1.5 sm:p-1 disabled:opacity-30"
+                        className="v-btn p-1 disabled:opacity-30"
                       >
                         <ArrowRight className="h-3 w-3" />
                       </button>
@@ -1888,7 +2001,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Rotate +90°"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className={`v-btn p-1.5 sm:p-1 disabled:opacity-30 ${density === 'compact' ? 'hidden sm:inline-flex' : ''}`}
+                        className="v-btn p-1 disabled:opacity-30"
                       >
                         <RotateCw className="h-3 w-3" />
                       </button>
@@ -1902,7 +2015,7 @@ export const OrganizePdfTool: React.FC = () => {
                           }}
                           title="Crop & Inspect"
                           style={{ backgroundColor: 'var(--bg-card)' }}
-                          className="v-btn hidden sm:inline-flex p-1 disabled:opacity-30"
+                          className="v-btn p-1 disabled:opacity-30"
                         >
                           <Crop className="h-3 w-3" />
                         </button>
@@ -1917,7 +2030,7 @@ export const OrganizePdfTool: React.FC = () => {
                           }}
                           title="Duplicate page"
                           style={{ backgroundColor: 'var(--bg-card)' }}
-                          className="v-btn hidden sm:inline-flex p-1 disabled:opacity-30"
+                          className="v-btn p-1 disabled:opacity-30"
                         >
                           <CopyPlus className="h-3 w-3" />
                         </button>
@@ -1931,7 +2044,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Exclude page from PDF"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1.5 sm:p-1 text-rose-500 disabled:opacity-30"
+                        className="v-btn p-1 text-rose-500 disabled:opacity-30"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -1952,8 +2065,30 @@ export const OrganizePdfTool: React.FC = () => {
         >
           {movingSourceItem ? (
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-extrabold truncate">
-                Tap any page to insert {movingSourceItem.isBlank ? 'Blank' : `P.${activePosMap.get(movingSourceItem.uid) ?? movingSourceItem.pageNum}`}
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={movingIdx <= 0 || busy}
+                  onClick={() => moveItemToIndex(movingIdx, movingIdx - 1)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn flex h-8 w-8 items-center justify-center disabled:opacity-30"
+                  aria-label="Move earlier"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={movingIdx === -1 || movingIdx >= items.length - 1 || busy}
+                  onClick={() => moveItemToIndex(movingIdx, movingIdx + 1)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn flex h-8 w-8 items-center justify-center disabled:opacity-30"
+                  aria-label="Move later"
+                >
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <span className="font-extrabold truncate text-[11px]">
+                Tap target page to drop {movingSourceItem.isBlank ? 'Blank' : `P.${activePosMap.get(movingSourceItem.uid) ?? movingSourceItem.pageNum}`}
               </span>
               <button
                 type="button"
@@ -1961,7 +2096,7 @@ export const OrganizePdfTool: React.FC = () => {
                 style={{ backgroundColor: 'var(--bg-muted)' }}
                 className="v-btn shrink-0 px-3 py-1.5 font-extrabold"
               >
-                Cancel
+                Done
               </button>
             </div>
           ) : selectedUids.size > 0 ? (
@@ -1978,6 +2113,27 @@ export const OrganizePdfTool: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  disabled={busy || cropEligibleList.length === 0}
+                  onClick={() => {
+                    const target = cropEligibleList.find((it) => selectedUids.has(it.uid)) ?? cropEligibleList[0];
+                    if (target) setCropTargetUid(target.uid);
+                  }}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                >
+                  <Crop className="h-3.5 w-3.5" /> Crop
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => rotateTargetPages(90)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                >
+                  <RotateCw className="h-3.5 w-3.5" /> +90°
+                </button>
+                <button
+                  type="button"
                   disabled={busy}
                   onClick={excludeSelected}
                   style={{ backgroundColor: 'var(--bg-muted)' }}
@@ -1991,7 +2147,7 @@ export const OrganizePdfTool: React.FC = () => {
                   style={{ backgroundColor: 'var(--bg-muted)' }}
                   className="v-btn shrink-0 px-2.5 py-1.5 font-bold"
                 >
-                  Done
+                  Clear
                 </button>
               </div>
             </div>
@@ -2000,7 +2156,15 @@ export const OrganizePdfTool: React.FC = () => {
               <div className="min-w-0 text-xs">
                 <div className="font-black">{activeItems.length} pages ready</div>
                 <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10.5px]">
-                  Tap card to crop • Tap Move to reorder
+                  {mobileMode === 'crop'
+                    ? 'Tap any page to crop & inspect'
+                    : mobileMode === 'reorder'
+                      ? 'Tap a page to pick up & reorder'
+                      : mobileMode === 'rotate'
+                        ? 'Tap any page to rotate +90°'
+                        : mobileMode === 'delete'
+                          ? 'Tap any page to remove/restore'
+                          : 'Tap pages to select for batch action'}
                 </div>
               </div>
               <PrimaryButton

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Download,
   FileDown,
+  FilePlus2,
   FileText,
   GripVertical,
   Layers,
@@ -116,6 +117,7 @@ export const MergePdfTool: React.FC = () => {
   });
   const [result, setResult] = useState<MergedResult | null>(null);
   const idSeq = useRef(0);
+  const addInputRef = useRef<HTMLInputElement>(null);
 
   const busy = progress.stage === 'merging' || progress.stage === 'saving' || progress.stage === 'downloading';
 
@@ -314,15 +316,30 @@ export const MergePdfTool: React.FC = () => {
   const isLargeOutput = result ? result.blob.size > 2 * 1024 * 1024 : false;
 
   return (
-    <div className="space-y-5">
-      <Dropzone
+    <div className="space-y-3.5 sm:space-y-5">
+      <input
+        ref={addInputRef}
+        type="file"
         accept=".pdf,application/pdf"
         multiple
-        onFiles={addFiles}
-        compact={pdfs.length > 0}
-        title={pdfs.length > 0 ? 'Add more PDFs to the merge queue' : 'Drop two or more PDFs to merge'}
-        subtitle="Select multiple PDFs at once • Drag cards to reorder • 100% local in your browser"
+        className="hidden"
+        onChange={(e) => {
+          const fs = Array.from(e.target.files ?? []);
+          if (fs.length > 0) void addFiles(fs);
+          e.target.value = '';
+        }}
       />
+
+      <div className={pdfs.length > 0 ? 'hidden sm:block' : ''}>
+        <Dropzone
+          accept=".pdf,application/pdf"
+          multiple
+          onFiles={addFiles}
+          compact={pdfs.length > 0}
+          title={pdfs.length > 0 ? 'Add more PDFs to the merge queue' : 'Drop two or more PDFs to merge'}
+          subtitle="Select multiple PDFs at once • Drag cards to reorder • 100% local in your browser"
+        />
+      </div>
 
       {err && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-500">
@@ -522,6 +539,15 @@ export const MergePdfTool: React.FC = () => {
               >
                 {formatBytes(totalBytes)}
               </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => addInputRef.current?.click()}
+                style={{ backgroundColor: 'var(--bg-muted)' }}
+                className="v-btn sm:hidden ml-auto inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-extrabold"
+              >
+                <FilePlus2 className="h-3.5 w-3.5" /> + Add
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -557,7 +583,7 @@ export const MergePdfTool: React.FC = () => {
                 disabled={pdfs.length < 2 || busy}
                 onClick={mergeAndDownload}
                 icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
-                className="w-full sm:w-auto py-2.5 sm:py-2"
+                className="hidden md:inline-flex"
               >
                 {busy ? 'Processing...' : pdfs.length < 2 ? 'Add 1 more PDF' : 'Merge & Download'}
               </PrimaryButton>
@@ -709,25 +735,38 @@ export const MergePdfTool: React.FC = () => {
       )}
 
       {/* Thumb-Zone Mobile Sticky Bottom CTA */}
-      {pdfs.length >= 2 && (
+      {pdfs.length >= 1 && (
         <div
           style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-md)' }}
           className="md:hidden sticky bottom-2.5 z-30 vel-safe-bottom flex items-center justify-between gap-3 rounded-2xl border p-2.5 backdrop-blur-md"
         >
           <div className="min-w-0 text-xs">
-            <div className="font-black">{pdfs.length} PDFs • {totalPages} pages</div>
+            <div className="font-black">
+              {pdfs.length === 1 ? '1 PDF ready — add 1 more' : `${pdfs.length} PDFs • ${totalPages} pages`}
+            </div>
             <div style={{ color: 'var(--text-muted)' }} className="truncate font-mono text-[10.5px]">
               {outputName || 'velocity-merged.pdf'}
             </div>
           </div>
-          <PrimaryButton
-            disabled={busy}
-            onClick={mergeAndDownload}
-            icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
-            className="shrink-0 py-2.5"
-          >
-            {busy ? `${progress.percent}%` : 'Merge PDF'}
-          </PrimaryButton>
+          {pdfs.length < 2 ? (
+            <PrimaryButton
+              disabled={busy}
+              onClick={() => addInputRef.current?.click()}
+              icon={<FilePlus2 className="h-3.5 w-3.5" />}
+              className="shrink-0 py-2.5"
+            >
+              Add PDF
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton
+              disabled={busy}
+              onClick={mergeAndDownload}
+              icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+              className="shrink-0 py-2.5"
+            >
+              {busy ? `${progress.percent}%` : 'Merge PDF'}
+            </PrimaryButton>
+          )}
         </div>
       )}
     </div>

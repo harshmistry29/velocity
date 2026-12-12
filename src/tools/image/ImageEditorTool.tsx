@@ -670,28 +670,30 @@ export const ImageEditorTool: React.FC = () => {
         }}
       />
 
-      <Dropzone
-        accept="image/*"
-        compact={Boolean(sourceFile)}
-        onFiles={(fs) => {
-          if (fs[0]) void loadPhoto(fs[0]);
-        }}
-        title={
-          sourceFile
-            ? 'Drop another photo to open inside Image Editor Studio'
-            : 'Drop any JPG, PNG, WebP, or screenshot to edit with full studio tools'
-        }
-        subtitle="Crop, straighten, resize • Exposure/Highlights/Shadows/HSL • 14 Filters • Draw, Arrows & Privacy Blur • Text, Logos & Frames"
-      />
+      <div className={sourceFile ? 'hidden sm:block' : ''}>
+        <Dropzone
+          accept="image/*"
+          compact={Boolean(sourceFile)}
+          onFiles={(fs) => {
+            if (fs[0]) void loadPhoto(fs[0]);
+          }}
+          title={
+            sourceFile
+              ? 'Drop another photo to open inside Image Editor Studio'
+              : 'Drop any JPG, PNG, WebP, or screenshot to edit with full studio tools'
+          }
+          subtitle="Crop, straighten, resize • Exposure/Highlights/Shadows/HSL • 14 Filters • Draw, Arrows & Privacy Blur • Text, Logos & Frames"
+        />
+      </div>
 
       {sourceFile && state && (
         <>
           {/* Studio Command Bar */}
-          <div className="v-card p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-muted)] px-2.5 py-1 font-extrabold">
-                <FileImage className="h-3.5 w-3.5 text-[var(--accent)]" />
-                {sourceFile.name} ({state.resizeW}×{state.resizeH} px)
+          <div className="v-card p-2.5 sm:p-3 sm:px-4 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-2 sm:gap-3 text-xs">
+            <div className="vel-rail-hide-scroll flex items-center gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap py-0.5">
+              <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-muted)] px-2.5 py-1 font-extrabold max-w-[175px] sm:max-w-none">
+                <FileImage className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                <span className="truncate">{sourceFile.name}</span>
               </span>
 
               <button
@@ -699,7 +701,7 @@ export const ImageEditorTool: React.FC = () => {
                 disabled={undoStack.length === 0}
                 onClick={handleUndo}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-35"
+                className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-35"
                 title="Undo (Ctrl+Z)"
               >
                 <Undo2 className="h-3.5 w-3.5" /> Undo
@@ -709,7 +711,7 @@ export const ImageEditorTool: React.FC = () => {
                 disabled={redoStack.length === 0}
                 onClick={handleRedo}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-35"
+                className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-35"
                 title="Redo (Ctrl+Y)"
               >
                 <Redo2 className="h-3.5 w-3.5" /> Redo
@@ -723,12 +725,12 @@ export const ImageEditorTool: React.FC = () => {
                   showToast('Reset image to original');
                 }}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn px-2.5 py-1.5 font-bold text-rose-500"
+                className="v-btn shrink-0 px-2.5 py-1.5 font-bold text-rose-500"
               >
-                Reset All
+                Reset
               </button>
 
-              <span className="mx-0.5 opacity-30">|</span>
+              <span className="hidden sm:inline mx-0.5 opacity-30">|</span>
 
               <button
                 type="button"
@@ -736,10 +738,10 @@ export const ImageEditorTool: React.FC = () => {
                 onPointerUp={() => setHoldOriginal(false)}
                 onPointerLeave={() => setHoldOriginal(false)}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold select-none"
+                className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold select-none"
                 title="Hold to view original image"
               >
-                <Eye className="h-3.5 w-3.5" /> Hold Original
+                <Eye className="h-3.5 w-3.5" /> Hold
               </button>
               <button
                 type="button"
@@ -748,9 +750,9 @@ export const ImageEditorTool: React.FC = () => {
                   backgroundColor: compareSplit !== null ? 'var(--accent)' : 'var(--bg-muted)',
                   color: compareSplit !== null ? 'var(--accent-fg)' : 'var(--text-main)',
                 }}
-                className="v-btn px-2.5 py-1.5 font-bold"
+                className="v-btn shrink-0 px-2.5 py-1.5 font-bold"
               >
-                {compareSplit !== null ? 'Exit Split Compare' : 'Split Before/After'}
+                {compareSplit !== null ? 'Exit Split' : 'Split'}
               </button>
             </div>
 
@@ -814,13 +816,15 @@ export const ImageEditorTool: React.FC = () => {
             <div className="v-card flex flex-col justify-between p-2.5 sm:p-4 space-y-2.5">
               <div
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="relative flex min-h-[260px] sm:min-h-[420px] items-center justify-center rounded-xl border border-[var(--border-app)] p-2 sm:p-3 overflow-hidden"
+                className="relative flex min-h-[250px] sm:min-h-[420px] items-center justify-center rounded-xl border border-[var(--border-app)] p-5 sm:p-4 overflow-hidden"
               >
                 {editedPreviewUrl && (
                   <div
                     ref={stageRef}
                     onPointerDown={handleStagePointerDown}
-                    className={`relative inline-block select-none overflow-hidden rounded shadow-xl touch-none ${
+                    className={`relative inline-block select-none rounded shadow-xl touch-none ${
+                      cropEditing ? '' : 'overflow-hidden'
+                    } ${
                       activeTab === 'draw' && !cropEditing ? 'cursor-crosshair' : ''
                     }`}
                   >
@@ -828,7 +832,7 @@ export const ImageEditorTool: React.FC = () => {
                       src={holdOriginal ? origPreviewUrl : editedPreviewUrl}
                       alt="Edited photo preview"
                       draggable={false}
-                      className="block max-h-[48dvh] sm:max-h-[600px] w-auto max-w-full pointer-events-none"
+                      className="block max-h-[44dvh] sm:max-h-[600px] w-auto max-w-[78vw] sm:max-w-full rounded pointer-events-none"
                     />
 
                     {/* Split Before / After Original Overlay */}
@@ -924,61 +928,76 @@ export const ImageEditorTool: React.FC = () => {
 
                     {/* Interactive Crop Box */}
                     {cropEditing && (
-                      <div
-                        onPointerDown={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          pointerCtxRef.current = {
-                            type: 'crop',
-                            mode: 'move',
-                            startX: e.clientX,
-                            startY: e.clientY,
-                            startCrop: { ...draftCrop },
-                          };
-                        }}
-                        style={{
-                          left: `${draftCrop.left * 100}%`,
-                          top: `${draftCrop.top * 100}%`,
-                          width: `${(draftCrop.right - draftCrop.left) * 100}%`,
-                          height: `${(draftCrop.bottom - draftCrop.top) * 100}%`,
-                          boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.56)',
-                        }}
-                        className="absolute cursor-move border-2 border-amber-400 z-20 touch-none"
-                      >
-                        <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-35">
-                          {Array.from({ length: 9 }).map((_, idx) => (
-                            <div key={idx} className="border border-white/55" />
+                      <>
+                        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded">
+                          <div
+                            style={{
+                              left: `${draftCrop.left * 100}%`,
+                              top: `${draftCrop.top * 100}%`,
+                              width: `${(draftCrop.right - draftCrop.left) * 100}%`,
+                              height: `${(draftCrop.bottom - draftCrop.top) * 100}%`,
+                              boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.56)',
+                            }}
+                            className="absolute"
+                          />
+                        </div>
+                        <div
+                          onPointerDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            pointerCtxRef.current = {
+                              type: 'crop',
+                              mode: 'move',
+                              startX: e.clientX,
+                              startY: e.clientY,
+                              startCrop: { ...draftCrop },
+                            };
+                          }}
+                          style={{
+                            left: `${draftCrop.left * 100}%`,
+                            top: `${draftCrop.top * 100}%`,
+                            width: `${(draftCrop.right - draftCrop.left) * 100}%`,
+                            height: `${(draftCrop.bottom - draftCrop.top) * 100}%`,
+                          }}
+                          className="absolute cursor-move border-2 border-amber-400 z-20 touch-none"
+                        >
+                          <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-35">
+                            {Array.from({ length: 9 }).map((_, idx) => (
+                              <div key={idx} className="border border-white/55" />
+                            ))}
+                          </div>
+                          {(
+                            [
+                              ['nw', '-top-4 -left-4 cursor-nwse-resize'],
+                              ['ne', '-top-4 -right-4 cursor-nesw-resize'],
+                              ['sw', '-bottom-4 -left-4 cursor-nesw-resize'],
+                              ['se', '-bottom-4 -right-4 cursor-nwse-resize'],
+                              ['n', '-top-4 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                              ['s', '-bottom-4 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                              ['w', 'top-1/2 -left-4 -translate-y-1/2 cursor-ew-resize'],
+                              ['e', 'top-1/2 -right-4 -translate-y-1/2 cursor-ew-resize'],
+                            ] as [CropDragMode, string][]
+                          ).map(([mode, cls]) => (
+                            <div
+                              key={mode}
+                              onPointerDown={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                pointerCtxRef.current = {
+                                  type: 'crop',
+                                  mode,
+                                  startX: e.clientX,
+                                  startY: e.clientY,
+                                  startCrop: { ...draftCrop },
+                                };
+                              }}
+                              className={`absolute flex h-8 w-8 items-center justify-center touch-none ${cls}`}
+                            >
+                              <span className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow-md" />
+                            </div>
                           ))}
                         </div>
-                        {(
-                          [
-                            ['nw', '-top-2.5 -left-2.5 sm:-top-1.5 sm:-left-1.5 cursor-nwse-resize'],
-                            ['ne', '-top-2.5 -right-2.5 sm:-top-1.5 sm:-right-1.5 cursor-nesw-resize'],
-                            ['sw', '-bottom-2.5 -left-2.5 sm:-bottom-1.5 sm:-left-1.5 cursor-nesw-resize'],
-                            ['se', '-bottom-2.5 -right-2.5 sm:-bottom-1.5 sm:-right-1.5 cursor-nwse-resize'],
-                            ['n', '-top-2.5 sm:-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                            ['s', '-bottom-2.5 sm:-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                            ['w', 'top-1/2 -left-2.5 sm:-left-1.5 -translate-y-1/2 cursor-ew-resize'],
-                            ['e', 'top-1/2 -right-2.5 sm:-right-1.5 -translate-y-1/2 cursor-ew-resize'],
-                          ] as [CropDragMode, string][]
-                        ).map(([mode, cls]) => (
-                          <div
-                            key={mode}
-                            onPointerDown={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              pointerCtxRef.current = {
-                                type: 'crop',
-                                mode,
-                                startX: e.clientX,
-                                startY: e.clientY,
-                                startCrop: { ...draftCrop },
-                              };
-                            }}
-                            className={`absolute h-5 w-5 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow touch-none ${cls}`}
-                          />
-                        ))}
-                      </div>
+                      </>
                     )}
                   </div>
                 )}

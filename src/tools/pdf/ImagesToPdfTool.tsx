@@ -109,6 +109,7 @@ export const ImagesToPdfTool: React.FC = () => {
   // Studio UI controls
   const [previewInFrame, setPreviewInFrame] = useState(true);
   const [density, setDensity] = useState<'comfort' | 'compact'>('comfort');
+  const [mobileSetupOpen, setMobileSetupOpen] = useState(false);
   const [outputName, setOutputName] = useState('velocity-images.pdf');
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
@@ -608,19 +609,21 @@ export const ImagesToPdfTool: React.FC = () => {
         }}
       />
 
-      {/* Upload Dropzone */}
-      <Dropzone
-        accept="image/*"
-        multiple
-        compact={items.length > 0}
-        onFiles={(fs) => void addImages(fs)}
-        title={
-          items.length > 0
-            ? 'Drop more photos or click to append images to this PDF'
-            : 'Drop JPG, PNG, WebP, GIF, or scan photos to build a studio-grade PDF'
-        }
-        subtitle="Drag to reorder with sliding cards • Visual crop & scan filters (Auto / B&W Doc) • Page sizes, margins, captions & compression • 100% local"
-      />
+      {/* Upload Dropzone (hidden on phones once gallery is populated) */}
+      <div className={items.length > 0 ? 'hidden sm:block' : ''}>
+        <Dropzone
+          accept="image/*"
+          multiple
+          compact={items.length > 0}
+          onFiles={(fs) => void addImages(fs)}
+          title={
+            items.length > 0
+              ? 'Drop more photos or click to append images to this PDF'
+              : 'Drop JPG, PNG, WebP, GIF, or scan photos to build a studio-grade PDF'
+          }
+          subtitle="Drag to reorder with sliding cards • Visual crop & scan filters (Auto / B&W Doc) • Page sizes, margins, captions & compression • 100% local"
+        />
+      </div>
 
       {loadingImages && (
         <div className="flex items-center gap-2 text-xs font-bold text-[var(--accent)]">
@@ -748,9 +751,21 @@ export const ImagesToPdfTool: React.FC = () => {
                 >
                   <FilePlus2 className="h-3.5 w-3.5" /> + Add
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileSetupOpen((v) => !v)}
+                  style={
+                    mobileSetupOpen
+                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
+                      : { backgroundColor: 'var(--bg-muted)' }
+                  }
+                  className="v-btn md:hidden ml-auto inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" /> {mobileSetupOpen ? 'Hide Options' : 'Options'}
+                </button>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="hidden md:flex items-center gap-2">
                 <input
                   type="text"
                   value={outputName}
@@ -769,11 +784,13 @@ export const ImagesToPdfTool: React.FC = () => {
               </div>
             </div>
 
-            {/* Row 2: Page Setup Bar */}
-            <div
-              style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-              className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-3 py-2 text-xs"
-            >
+            {/* Page Setup & Batch Tools (Collapsible on < md phones, always visible on desktop) */}
+            <div className={`${mobileSetupOpen ? 'block' : 'hidden'} md:block space-y-2.5`}>
+              {/* Row 2: Page Setup Bar */}
+              <div
+                style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-3 py-2 text-xs"
+              >
               <label className="flex items-center gap-1.5 font-bold">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
                 Page:
@@ -1012,6 +1029,7 @@ export const ImagesToPdfTool: React.FC = () => {
                   <Maximize2 className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </div>
             </div>
           </div>
 

@@ -161,6 +161,7 @@ export const SplitPdfTool: React.FC = () => {
   const [zipBlob, setZipBlob] = useState<Blob | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const changeInputRef = useRef<HTMLInputElement>(null);
   const rowSeq = useRef(2);
   const busy = progress.stage === 'splitting' || progress.stage === 'zipping';
 
@@ -583,9 +584,21 @@ export const SplitPdfTool: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Workflow steps */}
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+    <div className="space-y-3.5 sm:space-y-5">
+      <input
+        ref={changeInputRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void loadFile(f);
+          e.target.value = '';
+        }}
+      />
+
+      {/* Workflow steps (desktop / before file loaded on mobile) */}
+      <div className={`${file ? 'hidden sm:flex' : 'flex'} flex-wrap items-center gap-2 text-[11px] font-bold`}>
         {[
           { step: '1', label: 'Load PDF', active: !file, done: !!file },
           {
@@ -621,13 +634,15 @@ export const SplitPdfTool: React.FC = () => {
         ))}
       </div>
 
-      <Dropzone
-        accept=".pdf,application/pdf"
-        compact={!!file}
-        onFiles={(fs) => void loadFile(fs[0])}
-        title={file ? 'Load a different PDF to split' : 'Drop a PDF to visually split into parts or extract pages'}
-        subtitle="Place scissor cut points between pages • Color-coded output parts • Download individual PDFs or ZIP • 100% local"
-      />
+      <div className={file ? 'hidden sm:block' : ''}>
+        <Dropzone
+          accept=".pdf,application/pdf"
+          compact={!!file}
+          onFiles={(fs) => void loadFile(fs[0])}
+          title={file ? 'Load a different PDF to split' : 'Drop a PDF to visually split into parts or extract pages'}
+          subtitle="Place scissor cut points between pages • Color-coded output parts • Download individual PDFs or ZIP • 100% local"
+        />
+      </div>
 
       {err && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-500">
@@ -807,6 +822,14 @@ export const SplitPdfTool: React.FC = () => {
                   {thumbsDone}/{pageCount}
                 </span>
               )}
+              <button
+                type="button"
+                onClick={() => changeInputRef.current?.click()}
+                style={{ backgroundColor: 'var(--bg-muted)' }}
+                className="v-btn sm:hidden ml-auto px-2.5 py-0.5 text-[10.5px] font-bold"
+              >
+                Change
+              </button>
             </div>
 
             <div className="flex items-center justify-between sm:justify-end gap-2">
@@ -835,7 +858,7 @@ export const SplitPdfTool: React.FC = () => {
                 disabled={busy || plannedParts.length === 0}
                 onClick={() => void runSplit()}
                 icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scissors className="h-3.5 w-3.5" />}
-                className="flex-1 sm:flex-none"
+                className="hidden md:inline-flex"
               >
                 {busy
                   ? `Splitting (${progress.percent}%)...`
