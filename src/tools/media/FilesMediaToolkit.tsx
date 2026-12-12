@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import { FileArchive, Loader2, Mic, Monitor, Square, Trash2 } from 'lucide-react';
 import { Dropzone } from '../../components/Dropzone';
 import { Panel, PrimaryButton } from '../../components/UiPrimitives';
+import { useReceiveHandoffFile, useReceiveHandoffFiles } from '../../context/ToolHandoffContext';
 import {
   detectMagicSignature,
   downloadBlob,
@@ -31,6 +32,14 @@ const ZipUnzipTool: React.FC = () => {
     z.forEach((name, obj) => list.push({ name, dir: obj.dir, obj }));
     setEntries(list);
   };
+
+  useReceiveHandoffFiles('zip-unzip', (fs) => {
+    if (fs.length === 1 && fs[0].name.toLowerCase().endsWith('.zip')) {
+      void openZip(fs);
+    } else if (fs.length > 0) {
+      setFiles((p) => [...p, ...fs]);
+    }
+  });
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -80,6 +89,10 @@ const FileTypeDetector: React.FC = () => {
     });
   };
 
+  useReceiveHandoffFile('file-type-detector', (f) => {
+    void inspect([f]);
+  });
+
   return (
     <div className="space-y-4">
       <Dropzone onFiles={inspect} title="Drop any file (even without extension) to detect its true binary format" />
@@ -105,6 +118,10 @@ const BulkRenamer: React.FC = () => {
   const [rep, setRep] = useState('');
   const [numStart, setNumStart] = useState(1);
   const [addNum, setAddNum] = useState(true);
+
+  useReceiveHandoffFiles('bulk-renamer', (fs) => {
+    if (fs.length > 0) setFiles((p) => [...p, ...fs]);
+  });
 
   const preview = files.map((f, i) => {
     const ext = getExtension(f.name);
@@ -157,6 +174,10 @@ const DuplicateFinder: React.FC = () => {
     setGroups([...map.entries()].filter(([, arr]) => arr.length > 1).map(([hash, files]) => ({ hash, size: files[0].size, files })));
   };
 
+  useReceiveHandoffFiles('duplicate-finder', (fs) => {
+    if (fs.length > 0) void scan(fs);
+  });
+
   return (
     <div className="space-y-4">
       <Dropzone multiple onFiles={scan} title="Drop multiple files to find exact SHA-256 duplicates locally" />
@@ -195,6 +216,10 @@ const FileSplitterJoiner: React.FC = () => {
     }
     downloadBlob(await zip.generateAsync({ type: 'blob' }), `${f.name}-parts.zip`);
   };
+
+  useReceiveHandoffFile('file-splitter', (f) => {
+    void splitFile([f]);
+  });
 
   const joinParts = async () => {
     if (!partsToJoin.length) return;

@@ -183,40 +183,50 @@ function VelocityShell() {
         }}
       />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-8">
         {activeTool && ActiveToolkit && activeCat ? (
-          <div key={activeTool.id} className="space-y-5 animate-enter">
+          <div key={activeTool.id} className="space-y-4 sm:space-y-5 animate-enter">
             {/* Breadcrumb & Quick Sibling Category Strip (Zero Sidebar Travelling!) */}
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                   <button
                     onClick={goHome}
                     style={{ backgroundColor: 'var(--bg-card)' }}
-                    className="v-btn inline-flex items-center gap-1.5 px-3 py-1.5 font-bold"
+                    className="v-btn shrink-0 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 font-bold"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" /> Home
                   </button>
-                  <ChevronRight style={{ color: 'var(--text-muted)' }} className="h-3.5 w-3.5" />
+                  <ChevronRight style={{ color: 'var(--text-muted)' }} className="h-3.5 w-3.5 shrink-0" />
                   <button
                     onClick={() => {
                       setSelectedCategory(activeCat.id);
                       goHome();
                     }}
                     style={{ color: 'var(--text-muted)' }}
-                    className="font-bold hover:underline"
+                    className="truncate max-w-[110px] sm:max-w-none font-bold hover:underline"
                   >
-                    {activeCat.label}
+                    {activeCat.shortLabel}
                   </button>
-                  <ChevronRight style={{ color: 'var(--text-muted)' }} className="h-3.5 w-3.5" />
-                  <span className="font-extrabold">{activeTool.name}</span>
+                  <ChevronRight style={{ color: 'var(--text-muted)' }} className="hidden sm:block h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline font-extrabold truncate">{activeTool.name}</span>
                 </div>
 
                 <span
                   style={{ backgroundColor: 'var(--cat-productivity)', color: 'var(--cat-fg)' }}
-                  className="rounded-full border border-[var(--border-strong)] px-2.5 py-0.5 font-mono text-[10px] font-bold"
+                  className="shrink-0 rounded-full border border-[var(--border-strong)] px-2 sm:px-2.5 py-0.5 font-mono text-[10px] font-bold"
                 >
-                  {activeTool.category === 'downloads' ? 'Local yt-dlp / FFmpeg Planned' : '100% Local • Zero Uploads'}
+                  {activeTool.category === 'downloads' ? (
+                    <>
+                      <span className="sm:hidden">Planned</span>
+                      <span className="hidden sm:inline">Local yt-dlp / FFmpeg Planned</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="sm:hidden">100% Local</span>
+                      <span className="hidden sm:inline">100% Local • Zero Uploads</span>
+                    </>
+                  )}
                 </span>
               </div>
 
@@ -326,25 +336,25 @@ function VelocityShell() {
             </div>
 
             {/* Tool Header Card */}
-            <div className="v-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
-              <div className="flex items-center gap-3.5">
+            <div className="v-card flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4 p-3.5 sm:p-5">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
                 {(() => {
                   const Icon = CATEGORY_ICON[activeTool.category];
                   return (
                     <div
                       style={CATEGORY_PASTEL[activeTool.category].style}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)]"
+                      className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)]"
                     >
                       <Icon className="h-5 w-5" />
                     </div>
                   );
                 })()}
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-black tracking-tight">{activeTool.name}</h1>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <h1 className="text-lg sm:text-xl font-black tracking-tight leading-tight">{activeTool.name}</h1>
                     {activeTool.comingSoon && (
                       <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-black uppercase text-amber-600 dark:text-amber-400">
-                        Coming Soon
+                        Soon
                       </span>
                     )}
                     <button
@@ -371,13 +381,13 @@ function VelocityShell() {
                       </button>
                     )}
                   </div>
-                  <p style={{ color: 'var(--text-muted)' }} className="mt-0.5 text-xs">{activeTool.description}</p>
+                  <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-xs leading-snug">{activeTool.description}</p>
                 </div>
               </div>
 
               {activeTool.nextTools && activeTool.nextTools.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span style={{ color: 'var(--text-muted)' }} className="font-mono text-[10px] font-bold uppercase tracking-wider mr-1">
+                <div className="vel-rail-hide-scroll flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5 text-[11px]">
+                  <span style={{ color: 'var(--text-muted)' }} className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider mr-0.5">
                     Next:
                   </span>
                   {activeTool.nextTools.map((nid) => {
@@ -388,7 +398,7 @@ function VelocityShell() {
                         key={nid}
                         onClick={() => openTool(nid)}
                         style={{ backgroundColor: 'var(--bg-muted)' }}
-                        className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                        className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
                       >
                         {next.name} <ArrowRight className="h-3 w-3" />
                       </button>
@@ -597,7 +607,7 @@ function VelocityShell() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 onClick={async () => {
                   const snap = await exportAllVelocityDataAsync();
@@ -606,7 +616,7 @@ function VelocityShell() {
                   setBackupMsg(`Exported ${formatBytes(snap.compressedBytes)} compressed (${formatBytes(snap.rawBytes)} raw).`);
                   showToast('Compressed vault exported');
                 }}
-                className="v-btn-accent inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs"
+                className="v-btn-accent inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs"
               >
                 <Download className="h-3.5 w-3.5" /> Export .velvault.gz
               </button>
@@ -624,13 +634,13 @@ function VelocityShell() {
                   }
                 }}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold"
+                className="v-btn inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-bold"
               >
                 <FolderSync className="h-3.5 w-3.5" /> {vaultHealth?.supportedDiskPicker ? 'Save to Disk / OneDrive' : 'Export Readable .json'}
               </button>
               <label
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn col-span-2 cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold"
+                className="v-btn sm:col-span-2 cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-bold"
               >
                 <Upload className="h-3.5 w-3.5" /> Restore .velvault.gz or .json
                 <input type="file" accept=".gz,.velvault.gz,.json,application/gzip,application/json" onChange={handleImport} className="hidden" />

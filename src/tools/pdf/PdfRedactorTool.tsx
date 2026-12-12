@@ -674,7 +674,7 @@ export const PdfRedactorTool: React.FC = () => {
               style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
               className="flex flex-wrap items-center gap-2.5 rounded-xl border p-2.5 text-xs"
             >
-              <div className="flex items-center gap-1.5 flex-1 min-w-[240px]">
+              <div className="flex items-center gap-1.5 w-full sm:flex-1 sm:min-w-[240px]">
                 <Search className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
                 <input
                   type="text"
@@ -795,47 +795,49 @@ export const PdfRedactorTool: React.FC = () => {
             </div>
           </div>
 
-          {/* Workspace: Page Strip + Main Redaction Canvas */}
-          <div className="grid gap-4 lg:grid-cols-[175px_1fr]">
-            {/* Left Page Navigator Strip */}
-            <div className="v-card max-h-[650px] overflow-y-auto p-2.5 space-y-2">
-              <div style={{ color: 'var(--text-muted)' }} className="px-1 text-[10.5px] font-extrabold uppercase">
+          {/* Workspace: Page Strip (Horizontal on phone/tablet, vertical sidebar on lg+) + Main Redaction Canvas */}
+          <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-[175px_1fr]">
+            {/* Page Navigator Strip */}
+            <div className="v-card p-2 sm:p-2.5">
+              <div style={{ color: 'var(--text-muted)' }} className="mb-1.5 px-1 text-[10.5px] font-extrabold uppercase">
                 Pages ({pageCount})
               </div>
-              {Array.from({ length: pageCount }, (_, i) => i + 1).map((pNum) => {
-                const count = (boxesByPage[pNum] ?? []).length;
-                const active = pNum === activePage;
-                return (
-                  <button
-                    key={pNum}
-                    type="button"
-                    onClick={() => setActivePage(pNum)}
-                    style={{
-                      backgroundColor: active ? 'var(--bg-card)' : 'var(--bg-muted)',
-                      borderColor: active ? 'var(--accent)' : 'var(--border-app)',
-                    }}
-                    className={`w-full rounded-xl border p-1.5 text-left transition-all ${
-                      active ? 'ring-2 ring-[var(--accent)]' : 'opacity-85 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="mb-1 flex items-center justify-between text-[10.5px] font-black">
-                      <span>P.{pNum}</span>
-                      {count > 0 && (
-                        <span className="rounded bg-rose-600 px-1.5 py-0.5 font-mono text-[9px] text-white">
-                          {count}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex h-20 items-center justify-center overflow-hidden rounded bg-white">
-                      {thumbs[pNum] ? (
-                        <img src={thumbs[pNum]!} alt={`Page ${pNum}`} className="max-h-full max-w-full object-contain" />
-                      ) : (
-                        <span className="text-[10px] text-slate-400 font-mono">...</span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
+              <div className="vel-rail-hide-scroll flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto lg:max-h-[650px] pb-0.5 lg:pb-0">
+                {Array.from({ length: pageCount }, (_, i) => i + 1).map((pNum) => {
+                  const count = (boxesByPage[pNum] ?? []).length;
+                  const active = pNum === activePage;
+                  return (
+                    <button
+                      key={pNum}
+                      type="button"
+                      onClick={() => setActivePage(pNum)}
+                      style={{
+                        backgroundColor: active ? 'var(--bg-card)' : 'var(--bg-muted)',
+                        borderColor: active ? 'var(--accent)' : 'var(--border-app)',
+                      }}
+                      className={`w-20 shrink-0 lg:w-full rounded-xl border p-1.5 text-left transition-all ${
+                        active ? 'ring-2 ring-[var(--accent)]' : 'opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="mb-1 flex items-center justify-between text-[10.5px] font-black">
+                        <span>P.{pNum}</span>
+                        {count > 0 && (
+                          <span className="rounded bg-rose-600 px-1.5 py-0.5 font-mono text-[9px] text-white">
+                            {count}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex h-20 items-center justify-center overflow-hidden rounded bg-white">
+                        {thumbs[pNum] ? (
+                          <img src={thumbs[pNum]!} alt={`Page ${pNum}`} className="max-h-full max-w-full object-contain" />
+                        ) : (
+                          <span className="text-[10px] text-slate-400 font-mono">...</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Right Interactive Redaction Canvas */}
@@ -880,7 +882,7 @@ export const PdfRedactorTool: React.FC = () => {
 
               <div
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="flex min-h-[420px] items-center justify-center rounded-xl border border-[var(--border-app)] p-3 overflow-auto"
+                className="flex min-h-[260px] sm:min-h-[420px] items-center justify-center rounded-xl border border-[var(--border-app)] p-2 sm:p-3 overflow-auto"
               >
                 {pageUrl ? (
                   <div

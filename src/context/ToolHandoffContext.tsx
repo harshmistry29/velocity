@@ -13,6 +13,7 @@ interface ToolHandoffContextValue {
   handoffFile: (file: File, targetToolId: string) => void;
   handoffFiles: (files: File[], targetToolId: string) => void;
   pendingHandoff: HandoffEntry | null;
+  claimHandoff: (id: number) => boolean;
   clearHandoff: (id: number) => void;
 }
 
@@ -20,6 +21,7 @@ const ToolHandoffContext = createContext<ToolHandoffContextValue>({
   handoffFile: () => {},
   handoffFiles: () => {},
   pendingHandoff: null,
+  claimHandoff: () => false,
   clearHandoff: () => {},
 });
 
@@ -30,6 +32,7 @@ export const ToolHandoffProvider: React.FC<{
   const { showToast } = useToast();
   const [pendingHandoff, setPendingHandoff] = useState<HandoffEntry | null>(null);
   const seqRef = useRef(0);
+  const consumedIdsRef = useRef<Set<number>>(new Set());
 
   const handoffFiles = useCallback(
     (files: File[], targetToolId: string) => {
@@ -39,7 +42,7 @@ export const ToolHandoffProvider: React.FC<{
       onOpenTool(targetToolId);
       const targetName = TOOL_BY_ID.get(targetToolId)?.name ?? targetToolId;
       const label = files.length === 1 ? `"${files[0].name}"` : `${files.length} files`;
-      showToast(`Sent ${label} to ${targetName}`);
+      showToast(`Opened ${targetName} with ${label}`);
     },
     [onOpenTool, showToast]
   );
@@ -51,12 +54,22 @@ export const ToolHandoffProvider: React.FC<{
     [handoffFiles]
   );
 
+  const claimHandoff = useCallback((id: number) => {
+    if (consumedIdsRef.current.has(id)) return false;
+    consumedIdsRef.current.add(id);
+    if (consumedIdsRef.current.size > 50) {
+      const oldest = consumedIdsRef.current.values().next().value;
+      if (oldest !== undefined) consumedIdsRef.current.delete(oldest);
+    }
+    return true;
+  }, []);
+
   const clearHandoff = useCallback((id: number) => {
     setPendingHandoff((curr) => (curr && curr.id === id ? null : curr));
   }, []);
 
   return (
-    <ToolHandoffContext.Provider value={{ handoffFile, handoffFiles, pendingHandoff, clearHandoff }}>
+    <ToolHandoffContext.Provider value={{ handoffFile, handoffFiles, pendingHandoff, claimHandoff, clearHandoff }}>
       {children}
     </ToolHandoffContext.Provider>
   );
@@ -68,32 +81,34 @@ export const useToolHandoff = () => useContext(ToolHandoffContext);
  * Automatically consumes a handed-off File targeted at `toolId` and passes it to `onReceive`.
  */
 export function useReceiveHandoffFile(toolId: string, onReceive: (file: File) => void | Promise<void>) {
-  const { pendingHandoff, clearHandoff } = useToolHandoff();
+  const { pendingHandoff, claimHandoff, clearHandoff } = useToolHandoff();
   const onReceiveRef = useRef(onReceive);
   onReceiveRef.current = onReceive;
 
   useEffect(() => {
     if (pendingHandoff && pendingHandoff.targetToolId === toolId) {
       const { id, file } = pendingHandoff;
+      if (!claimHandoff(id)) return;
       clearHandoff(id);
       void onReceiveRef.current(file);
     }
-  }, [pendingHandoff, toolId, clearHandoff]);
+  }, [pendingHandoff, toolId, claimHandoff, clearHandoff]);
 }
 
 /**
  * Automatically consumes a multi-file handoff targeted at `toolId` and passes all files to `onReceive`.
  */
 export function useReceiveHandoffFiles(toolId: string, onReceive: (files: File[]) => void | Promise<void>) {
-  const { pendingHandoff, clearHandoff } = useToolHandoff();
+  const { pendingHandoff, claimHandoff, clearHandoff } = useToolHandoff();
   const onReceiveRef = useRef(onReceive);
   onReceiveRef.current = onReceive;
 
   useEffect(() => {
     if (pendingHandoff && pendingHandoff.targetToolId === toolId) {
       const { id, files } = pendingHandoff;
+      if (!claimHandoff(id)) return;
       clearHandoff(id);
       void onReceiveRef.current(files);
     }
-  }, [pendingHandoff, toolId, clearHandoff]);
+  }, [pendingHandoff, toolId, claimHandoff, clearHandoff]);
 }

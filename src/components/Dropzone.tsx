@@ -111,8 +111,8 @@ export const Dropzone: React.FC<DropzoneProps> = ({
           borderRadius: 'var(--radius-card)',
         }}
         className={`group cursor-pointer border-2 border-dashed transition-all ${
-          compact ? 'px-4 py-4' : 'px-6 py-8'
-        } flex flex-col sm:flex-row items-center justify-center gap-3.5 text-center sm:text-left`}
+          compact ? 'px-3.5 py-3.5 sm:px-4 sm:py-4' : 'px-4 py-6 sm:px-6 sm:py-8'
+        } flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-3.5 text-center sm:text-left`}
       >
         <input
           ref={inputRef}
@@ -259,7 +259,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
             : 'color-mix(in srgb, var(--cat-pdf) 10%, var(--bg-muted))',
           borderColor: dragging ? 'var(--accent)' : 'var(--border-app)',
         }}
-        className="vel-hatch rounded-xl border-2 border-dashed px-6 py-8 sm:py-10 flex flex-col items-center justify-center text-center transition-colors"
+        className="vel-hatch rounded-xl border-2 border-dashed px-4 py-6 sm:px-6 sm:py-10 flex flex-col items-center justify-center text-center transition-colors"
       >
         {/* Top Format Hint Pills */}
         <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5">
@@ -305,7 +305,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
           <Upload className="h-5 w-5" />
         </div>
 
-        <h3 className="text-lg sm:text-xl font-black tracking-tight">
+        <h3 className="text-base sm:text-xl font-black tracking-tight">
           {dragging ? 'Release to load files cleanly!' : title}
         </h3>
         <p style={{ color: 'var(--text-muted)' }} className="mt-1 max-w-md text-xs sm:text-[13px]">
@@ -313,7 +313,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
         </p>
 
         {/* Pressable Tactile CTA Button + Ctrl+V */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs">
+        <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-3 text-xs">
           <span
             style={{
               backgroundColor: 'var(--accent)',
@@ -321,11 +321,11 @@ export const Dropzone: React.FC<DropzoneProps> = ({
               borderColor: 'var(--border-strong)',
               boxShadow: '2.5px 2.5px 0px #18181b',
             }}
-            className="rounded-xl border-[1.5px] px-5 py-2 text-xs font-extrabold transition-all group-hover:-translate-y-0.5 group-hover:shadow-[3.5px_3.5px_0px_#18181b]"
+            className="rounded-xl border-[1.5px] px-5 py-2.5 sm:py-2 text-xs font-extrabold transition-all group-hover:-translate-y-0.5 group-hover:shadow-[3.5px_3.5px_0px_#18181b]"
           >
             {multiple ? 'Choose files' : 'Choose file'}
           </span>
-          <span style={{ color: 'var(--text-muted)' }} className="inline-flex items-center gap-1 text-xs font-semibold">
+          <span style={{ color: 'var(--text-muted)' }} className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold">
             or paste
             <kbd
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', color: 'var(--text-main)' }}

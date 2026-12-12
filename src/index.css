@@ -112,9 +112,11 @@ body.theme-doodle h3 {
   letter-spacing: -0.025em;
 }
 
-body.theme-doodle .v-card-hover:hover {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 5px 5px 0px #18181b;
+@media (hover: hover) {
+  body.theme-doodle .v-card-hover:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 5px 5px 0px #18181b;
+  }
 }
 
 body.theme-doodle .v-btn:active:not(:disabled),
@@ -177,22 +179,28 @@ body.theme-doodle .v-btn-accent:active:not(:disabled) {
     transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
   }
 
-  .v-card-hover:hover {
-    transform: translate(-1px, -2px);
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-md);
+  @media (hover: hover) {
+    .v-card-hover:hover {
+      transform: translate(-1px, -2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
   }
 
   .v-btn {
     border: var(--border-w) solid var(--border-app);
     border-radius: var(--radius-btn);
     box-shadow: var(--shadow-sm);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition: transform 110ms ease, box-shadow 110ms ease, background-color 130ms ease, opacity 130ms ease;
   }
 
-  .v-btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: var(--shadow-md);
+  @media (hover: hover) {
+    .v-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-md);
+    }
   }
 
   .v-btn:active:not(:disabled) {
@@ -207,13 +215,17 @@ body.theme-doodle .v-btn-accent:active:not(:disabled) {
     border-radius: var(--radius-btn);
     box-shadow: var(--shadow-sm);
     font-weight: 800;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
   }
 
-  .v-btn-accent:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: var(--shadow-md);
-    filter: brightness(1.03);
+  @media (hover: hover) {
+    .v-btn-accent:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-md);
+      filter: brightness(1.03);
+    }
   }
 
   .v-btn-accent:active:not(:disabled) {
@@ -223,6 +235,11 @@ body.theme-doodle .v-btn-accent:active:not(:disabled) {
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background-color: var(--bg-page);
     background-image: var(--bg-pattern);
@@ -274,11 +291,27 @@ body.theme-doodle .v-btn-accent:active:not(:disabled) {
   .vel-rail-hide-scroll {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   .vel-rail-hide-scroll::-webkit-scrollbar {
     display: none;
     height: 0;
+  }
+
+  /* Prevent mobile zoom on editable fields & respect safe bottom inset on floating docks */
+  @media (max-width: 639px) {
+    main input[type="text"],
+    main input[type="number"],
+    main input[type="password"],
+    main select,
+    main textarea {
+      font-size: 16px;
+    }
+  }
+
+  .vel-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   /* Soft diagonal hatch texture for visual showcase cards */

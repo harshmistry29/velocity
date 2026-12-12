@@ -22,7 +22,7 @@ import {
 import { Dropzone } from '../../components/Dropzone';
 import { PrimaryButton } from '../../components/UiPrimitives';
 import { useToast } from '../../context/ToastContext';
-import { useToolHandoff, useReceiveHandoffFile } from '../../context/ToolHandoffContext';
+import { useToolHandoff, useReceiveHandoffFiles } from '../../context/ToolHandoffContext';
 import { formatBytes, downloadBlob, stripExtension } from '../../utils/fileHelpers';
 import { pdfBytesToBlob } from '../../utils/pdfClient';
 import { renderPdfFirstPageThumbnail, yieldToUiFrame } from './pdfThumb';
@@ -168,8 +168,8 @@ export const MergePdfTool: React.FC = () => {
     }
   };
 
-  useReceiveHandoffFile('merge-pdf', (f) => {
-    void addFiles([f]);
+  useReceiveHandoffFiles('merge-pdf', (fs) => {
+    void addFiles(fs);
   });
 
   const moveItem = (idx: number, dir: -1 | 1) => {
@@ -499,39 +499,39 @@ export const MergePdfTool: React.FC = () => {
 
       {/* Selected PDFs Queue & Card Grid */}
       {pdfs.length > 0 && (
-        <div className="v-card p-4 sm:p-5 space-y-4">
+        <div className="v-card p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-app)] pb-3.5">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-app)] pb-3 sm:pb-3.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-sm font-black">Merge Queue</span>
               <span
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="rounded-full border border-[var(--border-app)] px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                className="rounded-full border border-[var(--border-app)] px-2 sm:px-2.5 py-0.5 font-mono text-[10.5px] sm:text-[11px] font-bold"
               >
                 {pdfs.length} {pdfs.length === 1 ? 'file' : 'files'}
               </span>
               <span
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="rounded-full border border-[var(--border-app)] px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                className="rounded-full border border-[var(--border-app)] px-2 sm:px-2.5 py-0.5 font-mono text-[10.5px] sm:text-[11px] font-bold"
               >
                 {totalPages} {totalPages === 1 ? 'page' : 'pages'}
               </span>
               <span
                 style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)' }}
-                className="rounded-full border border-[var(--border-app)] px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                className="rounded-full border border-[var(--border-app)] px-2 sm:px-2.5 py-0.5 font-mono text-[10.5px] sm:text-[11px] font-bold"
               >
                 {formatBytes(totalBytes)}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <input
                 type="text"
                 value={outputName}
                 onChange={(e) => setOutputName(e.target.value)}
                 aria-label="Merged output filename"
                 placeholder="velocity-merged.pdf"
-                className="w-44 sm:w-52 px-2.5 py-1.5 font-mono text-xs"
+                className="min-w-[140px] flex-1 sm:flex-none sm:w-52 px-2.5 py-1.5 font-mono text-xs"
               />
               {pdfs.length > 1 && (
                 <button
@@ -557,6 +557,7 @@ export const MergePdfTool: React.FC = () => {
                 disabled={pdfs.length < 2 || busy}
                 onClick={mergeAndDownload}
                 icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+                className="w-full sm:w-auto py-2.5 sm:py-2"
               >
                 {busy ? 'Processing...' : pdfs.length < 2 ? 'Add 1 more PDF' : 'Merge & Download'}
               </PrimaryButton>
@@ -610,7 +611,7 @@ export const MergePdfTool: React.FC = () => {
                       </span>
                       <span
                         style={{ color: 'var(--text-muted)' }}
-                        className="inline-flex cursor-grab items-center gap-0.5 text-[10px] font-mono active:cursor-grabbing"
+                        className="hidden sm:inline-flex cursor-grab items-center gap-0.5 text-[10px] font-mono active:cursor-grabbing"
                         title="Drag card to reorder"
                       >
                         <GripVertical className="h-3.5 w-3.5" />
@@ -618,16 +619,16 @@ export const MergePdfTool: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5 sm:gap-1">
                       <button
                         type="button"
                         disabled={idx === 0 || busy}
                         onClick={() => moveItem(idx, -1)}
                         title="Move earlier"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1 disabled:opacity-30"
+                        className="v-btn p-2 sm:p-1 disabled:opacity-30"
                       >
-                        <ArrowUp className="h-3 w-3" />
+                        <ArrowUp className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                       <button
                         type="button"
@@ -635,9 +636,9 @@ export const MergePdfTool: React.FC = () => {
                         onClick={() => moveItem(idx, 1)}
                         title="Move later"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1 disabled:opacity-30"
+                        className="v-btn p-2 sm:p-1 disabled:opacity-30"
                       >
-                        <ArrowDown className="h-3 w-3" />
+                        <ArrowDown className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                       <button
                         type="button"
@@ -645,9 +646,9 @@ export const MergePdfTool: React.FC = () => {
                         onClick={() => removeItem(item.id)}
                         title="Remove PDF"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1 text-rose-500 disabled:opacity-30"
+                        className="v-btn p-2 sm:p-1 text-rose-500 disabled:opacity-30"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                     </div>
                   </div>
@@ -704,6 +705,29 @@ export const MergePdfTool: React.FC = () => {
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* Thumb-Zone Mobile Sticky Bottom CTA */}
+      {pdfs.length >= 2 && (
+        <div
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-md)' }}
+          className="md:hidden sticky bottom-2.5 z-30 vel-safe-bottom flex items-center justify-between gap-3 rounded-2xl border p-2.5 backdrop-blur-md"
+        >
+          <div className="min-w-0 text-xs">
+            <div className="font-black">{pdfs.length} PDFs • {totalPages} pages</div>
+            <div style={{ color: 'var(--text-muted)' }} className="truncate font-mono text-[10.5px]">
+              {outputName || 'velocity-merged.pdf'}
+            </div>
+          </div>
+          <PrimaryButton
+            disabled={busy}
+            onClick={mergeAndDownload}
+            icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+            className="shrink-0 py-2.5"
+          >
+            {busy ? `${progress.percent}%` : 'Merge PDF'}
+          </PrimaryButton>
         </div>
       )}
     </div>

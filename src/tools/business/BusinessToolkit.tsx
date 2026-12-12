@@ -91,7 +91,7 @@ const CommercialDocBuilder: React.FC<{ docType: 'INVOICE' | 'QUOTATION' | 'RECEI
           <button onClick={() => setItems((p) => [...p, { desc: 'New Service', qty: 1, price: 100 }])} className="inline-flex items-center gap-1 text-[var(--accent)] font-semibold pt-1"><Plus className="h-3.5 w-3.5" /> Add Line Item</button>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-4 text-xs">
-          <input value={notes} onChange={(e) => setNotes(e.target.value)} className="flex-1 min-w-[240px] rounded-xl border border-[var(--border-app)] bg-[var(--bg-input)] px-3 py-2" />
+          <input value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full sm:w-auto sm:flex-1 sm:min-w-[240px] rounded-xl border border-[var(--border-app)] bg-[var(--bg-input)] px-3 py-2" />
           <div className="text-right">
             <div className="text-slate-400">Subtotal: {currency}{subtotal.toFixed(2)} • Tax: {currency}{tax.toFixed(2)}</div>
             <div className="text-xl font-black text-emerald-400">Total: {currency}{total.toFixed(2)}</div>

@@ -5,6 +5,7 @@ import { createWorker } from 'tesseract.js';
 import { Copy, Download, Loader2, Trash2 } from 'lucide-react';
 import { Dropzone } from '../../components/Dropzone';
 import { CopyButton, Panel, PrimaryButton } from '../../components/UiPrimitives';
+import { useReceiveHandoffFile, useReceiveHandoffFiles } from '../../context/ToolHandoffContext';
 import { ImageEditorTool } from './ImageEditorTool';
 import {
   canvasToBlob,
@@ -46,6 +47,14 @@ const ImageCompressor: React.FC = () => {
     }
     setResults(out);
   };
+
+  useReceiveHandoffFiles('image-compressor', (fs) => {
+    const imgs = fs.filter((f) => f.type.startsWith('image/'));
+    if (imgs.length > 0) {
+      setFiles(imgs);
+      void compress(imgs);
+    }
+  });
 
   return (
     <div className="space-y-4">
@@ -103,6 +112,10 @@ const ImageResizer: React.FC = () => {
     setW(img.naturalWidth); setH(img.naturalHeight);
   };
 
+  useReceiveHandoffFile('image-resizer', (f) => {
+    void onFile([f]);
+  });
+
   const exportImg = async (mime: 'image/png' | 'image/jpeg' | 'image/webp') => {
     if (!file) return;
     const img = await loadImageFromFile(file);
@@ -150,6 +163,10 @@ const ImageCropper: React.FC = () => {
     setCrop({ x: Math.round(img.naturalWidth * 0.1), y: Math.round(img.naturalHeight * 0.1), w: Math.round(img.naturalWidth * 0.8), h: Math.round(img.naturalHeight * 0.8) });
     setUrl(URL.createObjectURL(fs[0]));
   };
+
+  useReceiveHandoffFile('image-cropper', (f) => {
+    void onFile([f]);
+  });
 
   const applyRatio = (rw: number, rh: number) => {
     let cw = dims.w, ch = Math.round((cw * rh) / rw);
@@ -216,6 +233,10 @@ const ImageConverter: React.FC = () => {
     setResults(out);
   };
 
+  useReceiveHandoffFiles('image-converter', (fs) => {
+    if (fs.length > 0) void convertFiles(fs);
+  });
+
   return (
     <div className="space-y-4">
       <Panel title="Target Format">
@@ -267,6 +288,10 @@ const BackgroundRemover: React.FC = () => {
     setTargetHex(`#${[d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`);
     setHasImg(true);
   };
+
+  useReceiveHandoffFile('bg-remover', (f) => {
+    void onFile([f]);
+  });
 
   const runCutout = () => {
     if (!origDataRef.current || !canvasRef.current) return;
@@ -355,6 +380,11 @@ const PassportPhotoMaker: React.FC = () => {
     setPreviewUrl(URL.createObjectURL(b));
   };
 
+  useReceiveHandoffFile('passport-photo', (f) => {
+    setFile(f);
+    void updatePreview(f);
+  });
+
   const exportA4Sheet = async () => {
     if (!file) return;
     const single = await renderSingleCanvas(file);
@@ -403,6 +433,11 @@ const PhotoCollage: React.FC = () => {
   const [layout, setLayout] = useState<'row' | 'col' | 'grid'>('grid');
   const [gap, setGap] = useState(14);
   const [bg, setBg] = useState('#0f172a');
+
+  useReceiveHandoffFiles('photo-collage', (fs) => {
+    const imgs = fs.filter((f) => f.type.startsWith('image/'));
+    if (imgs.length > 0) setFiles((p) => [...p, ...imgs]);
+  });
 
   const exportCollage = async () => {
     if (files.length < 2) return;
@@ -462,6 +497,11 @@ const ImageEnhancer: React.FC = () => {
   const [url, setUrl] = useState('');
   const [f, setF] = useState({ brightness: 105, contrast: 108, saturate: 110, grayscale: 0, sepia: 0 });
   const [upscale, setUpscale] = useState(1);
+
+  useReceiveHandoffFile('image-enhancer', (f) => {
+    setFile(f);
+    setUrl(URL.createObjectURL(f));
+  });
 
   const filterStr = `brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) grayscale(${f.grayscale}%) sepia(${f.sepia}%)`;
 
@@ -524,6 +564,10 @@ const PrivacyBlurTool: React.FC = () => {
     c.getContext('2d')!.drawImage(img, 0, 0);
     setHasImg(true);
   };
+
+  useReceiveHandoffFile('privacy-blur', (f) => {
+    void load(f);
+  });
 
   const pixelateBox = (x: number, y: number, w: number, h: number) => {
     const c = canvasRef.current!, ctx = c.getContext('2d')!;
@@ -592,6 +636,10 @@ const ImageOcr: React.FC = () => {
     }
   };
 
+  useReceiveHandoffFile('image-ocr', (f) => {
+    void runOcr([f]);
+  });
+
   return (
     <div className="space-y-4">
       <Dropzone accept="image/*" onFiles={runOcr} title="Drop a screenshot, receipt, or photo of text to run local OCR" />
@@ -621,6 +669,10 @@ const ScoopyScreenshot: React.FC = () => {
   const [radius, setRadius] = useState(16);
   const [chrome, setChrome] = useState<'mac-dark' | 'mac-light' | 'none'>('mac-dark');
   const [caption, setCaption] = useState('');
+
+  useReceiveHandoffFile('scoopy-screenshot', (f) => {
+    setImgUrl(URL.createObjectURL(f));
+  });
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
@@ -731,6 +783,10 @@ const GridFaviconTool: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [cols, setCols] = useState(3);
   const [rows, setRows] = useState(3);
+
+  useReceiveHandoffFile('grid-favicon', (f) => {
+    setFile(f);
+  });
 
   const exportGrid = async () => {
     if (!file) return;

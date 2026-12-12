@@ -237,17 +237,17 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="v-card flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden shadow-2xl"
+        className="v-card flex max-h-[94dvh] sm:max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden shadow-2xl"
       >
         {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-app)] px-4 py-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-app)] px-3 sm:px-4 py-2 sm:py-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
             <Crop className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-            <span className="truncate text-sm font-black">Edit, Crop & Enhance — {positionLabel}</span>
+            <span className="truncate text-xs sm:text-sm font-black">{positionLabel}</span>
             <span
               style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)' }}
               className="shrink-0 rounded px-2 py-0.5 font-mono text-[10.5px] font-bold"
@@ -334,20 +334,20 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         </div>
 
         {/* Main Workspace */}
-        <div className="grid flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-[1fr_275px]">
+        <div className="grid flex-1 gap-3 sm:gap-4 overflow-y-auto p-3 sm:p-4 md:grid-cols-[1fr_275px]">
           <div
             style={{ backgroundColor: 'var(--bg-muted)' }}
-            className="flex min-h-[300px] items-center justify-center rounded-xl border border-[var(--border-app)] p-3 overflow-hidden"
+            className="flex min-h-[220px] sm:min-h-[300px] items-center justify-center rounded-xl border border-[var(--border-app)] p-2.5 sm:p-3 overflow-hidden"
           >
             <div
               ref={stageRef}
-              className="relative inline-block max-h-[58vh] select-none overflow-hidden rounded shadow-lg touch-none"
+              className="relative inline-block max-h-[44vh] sm:max-h-[58vh] select-none overflow-hidden rounded shadow-lg touch-none"
             >
               <img
                 src={displayUrl}
                 alt={item.file.name}
                 draggable={false}
-                className="block max-h-[58vh] w-auto max-w-full pointer-events-none"
+                className="block max-h-[44vh] sm:max-h-[58vh] w-auto max-w-full pointer-events-none"
               />
 
               <div
@@ -359,7 +359,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                   height: `${(crop.bottom - crop.top) * 100}%`,
                   boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.52)',
                 }}
-                className="absolute cursor-move border-2 border-amber-400"
+                className="absolute cursor-move border-2 border-amber-400 touch-none"
               >
                 <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-35">
                   {Array.from({ length: 9 }).map((_, idx) => (
@@ -369,20 +369,20 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
 
                 {(
                   [
-                    ['nw', '-top-1.5 -left-1.5 cursor-nwse-resize'],
-                    ['ne', '-top-1.5 -right-1.5 cursor-nesw-resize'],
-                    ['sw', '-bottom-1.5 -left-1.5 cursor-nesw-resize'],
-                    ['se', '-bottom-1.5 -right-1.5 cursor-nwse-resize'],
-                    ['n', '-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                    ['s', '-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                    ['w', 'top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize'],
-                    ['e', 'top-1/2 -right-1.5 -translate-y-1.5 cursor-ew-resize'],
+                    ['nw', '-top-2.5 -left-2.5 sm:-top-1.5 sm:-left-1.5 cursor-nwse-resize'],
+                    ['ne', '-top-2.5 -right-2.5 sm:-top-1.5 sm:-right-1.5 cursor-nesw-resize'],
+                    ['sw', '-bottom-2.5 -left-2.5 sm:-bottom-1.5 sm:-left-1.5 cursor-nesw-resize'],
+                    ['se', '-bottom-2.5 -right-2.5 sm:-bottom-1.5 sm:-right-1.5 cursor-nwse-resize'],
+                    ['n', '-top-2.5 sm:-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                    ['s', '-bottom-2.5 sm:-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                    ['w', 'top-1/2 -left-2.5 sm:-left-1.5 -translate-y-1/2 cursor-ew-resize'],
+                    ['e', 'top-1/2 -right-2.5 sm:-right-1.5 -translate-y-1/2 cursor-ew-resize'],
                   ] as [DragMode, string][]
                 ).map(([handleMode, posCls]) => (
                   <div
                     key={handleMode}
                     onPointerDown={(e) => startDrag(handleMode, e)}
-                    className={`absolute h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow ${posCls}`}
+                    className={`absolute h-5 w-5 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow touch-none ${posCls}`}
                   />
                 ))}
               </div>

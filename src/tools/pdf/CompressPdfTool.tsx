@@ -23,7 +23,7 @@ import {
 import { Dropzone } from '../../components/Dropzone';
 import { PrimaryButton } from '../../components/UiPrimitives';
 import { useToast } from '../../context/ToastContext';
-import { useReceiveHandoffFile, useToolHandoff } from '../../context/ToolHandoffContext';
+import { useReceiveHandoffFiles, useToolHandoff } from '../../context/ToolHandoffContext';
 import { canvasToBlob, downloadBlob, formatBytes, stripExtension } from '../../utils/fileHelpers';
 import { pdfBytesToBlob, pdfjsLib } from '../../utils/pdfClient';
 import { renderPdfFirstPageThumbnail, yieldToUiFrame } from './pdfThumb';
@@ -263,9 +263,9 @@ export const CompressPdfTool: React.FC = () => {
     }
   };
 
-  useReceiveHandoffFile('compress-pdf', (f) => {
+  useReceiveHandoffFiles('compress-pdf', (fs) => {
     setItems([]);
-    void addFiles([f]);
+    void addFiles(fs);
   });
 
   const removeItem = (id: string) => {
@@ -613,7 +613,7 @@ export const CompressPdfTool: React.FC = () => {
 
           {/* Compression Presets */}
           <div className="space-y-2.5 pt-1">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span className="text-xs font-extrabold flex items-center gap-1.5">
                 <SlidersHorizontal className="h-3.5 w-3.5" /> Compression Mode
               </span>
@@ -627,7 +627,7 @@ export const CompressPdfTool: React.FC = () => {
               </label>
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
               {PRESETS.map((p) => {
                 const selected = preset === p.id;
                 return (
@@ -640,11 +640,11 @@ export const CompressPdfTool: React.FC = () => {
                       backgroundColor: selected ? 'var(--bg-card)' : 'var(--bg-muted)',
                       borderColor: selected ? 'var(--accent)' : 'var(--border-app)',
                     }}
-                    className={`v-card p-3 text-left transition-all disabled:opacity-50 ${
+                    className={`v-card p-2.5 sm:p-3 text-left transition-all disabled:opacity-50 ${
                       selected ? 'ring-2 ring-[var(--accent)]' : 'hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
                       <span className="text-xs font-black">{p.label}</span>
                       <span
                         style={
@@ -652,12 +652,12 @@ export const CompressPdfTool: React.FC = () => {
                             ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
                             : { backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }
                         }
-                        className="rounded px-1.5 py-0.5 font-mono text-[9.5px] font-bold"
+                        className="rounded px-1.5 py-0.5 font-mono text-[9px] sm:text-[9.5px] font-bold"
                       >
                         {p.badge}
                       </span>
                     </div>
-                    <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-[10.5px] leading-snug">
+                    <p style={{ color: 'var(--text-muted)' }} className="mt-1 line-clamp-2 text-[10px] sm:text-[10.5px] leading-snug">
                       {p.desc}
                     </p>
                   </button>
@@ -668,10 +668,10 @@ export const CompressPdfTool: React.FC = () => {
             {preset === 'custom' && (
               <div
                 style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                className="flex flex-wrap items-center gap-6 rounded-xl border p-3.5 text-xs"
+                className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-6 rounded-xl border p-3.5 text-xs"
               >
-                <label className="flex items-center gap-2 font-semibold">
-                  JPEG Quality: <strong className="font-mono">{Math.round(customQuality * 100)}%</strong>
+                <label className="flex items-center justify-between sm:justify-start gap-2 font-semibold">
+                  <span>Quality: <strong className="font-mono">{Math.round(customQuality * 100)}%</strong></span>
                   <input
                     type="range"
                     min={0.2}
@@ -679,11 +679,11 @@ export const CompressPdfTool: React.FC = () => {
                     step={0.05}
                     value={customQuality}
                     onChange={(e) => setCustomQuality(Number(e.target.value))}
-                    className="align-middle"
+                    className="w-36 sm:w-auto align-middle"
                   />
                 </label>
-                <label className="flex items-center gap-2 font-semibold">
-                  DPI Scale: <strong className="font-mono">{customScale}x</strong>
+                <label className="flex items-center justify-between sm:justify-start gap-2 font-semibold">
+                  <span>DPI Scale: <strong className="font-mono">{customScale}x</strong></span>
                   <input
                     type="range"
                     min={0.5}
@@ -691,7 +691,7 @@ export const CompressPdfTool: React.FC = () => {
                     step={0.25}
                     value={customScale}
                     onChange={(e) => setCustomScale(Number(e.target.value))}
-                    className="align-middle"
+                    className="w-36 sm:w-auto align-middle"
                   />
                 </label>
               </div>
@@ -699,7 +699,7 @@ export const CompressPdfTool: React.FC = () => {
           </div>
 
           {/* Primary Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-app)] pt-3.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 border-t border-[var(--border-app)] pt-3.5">
             <span style={{ color: 'var(--text-muted)' }} className="text-[11px]">
               Never increases your file size — automatically keeps the smallest valid PDF.
             </span>
@@ -707,7 +707,7 @@ export const CompressPdfTool: React.FC = () => {
               disabled={items.length === 0 || busy}
               onClick={compressAll}
               icon={busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
-              className="px-5 py-2.5 text-xs"
+              className="w-full sm:w-auto px-5 py-2.5 text-xs"
             >
               {busy
                 ? `Compressing (${progress.percent}%)...`
@@ -789,36 +789,36 @@ export const CompressPdfTool: React.FC = () => {
           {results.length > 0 && progress.stage === 'done' && (
             <div className="space-y-4 pt-1">
               {/* Before / After Stats */}
-              <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
                 <div
                   style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                  className="rounded-xl border p-3"
+                  className="rounded-xl border p-2.5 sm:p-3"
                 >
-                  <div style={{ color: 'var(--text-muted)' }} className="text-[11px] font-semibold">
-                    Original Size
+                  <div style={{ color: 'var(--text-muted)' }} className="text-[10px] sm:text-[11px] font-semibold">
+                    Original
                   </div>
-                  <div className="mt-0.5 font-mono text-lg font-black">{formatBytes(resultOrigTotal)}</div>
+                  <div className="mt-0.5 font-mono text-sm sm:text-lg font-black">{formatBytes(resultOrigTotal)}</div>
                 </div>
                 <div
                   style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                  className="rounded-xl border p-3"
+                  className="rounded-xl border p-2.5 sm:p-3"
                 >
-                  <div style={{ color: 'var(--text-muted)' }} className="text-[11px] font-semibold">
-                    Final PDF Size
+                  <div style={{ color: 'var(--text-muted)' }} className="text-[10px] sm:text-[11px] font-semibold">
+                    Compressed
                   </div>
-                  <div className="mt-0.5 font-mono text-lg font-black text-emerald-500">
+                  <div className="mt-0.5 font-mono text-sm sm:text-lg font-black text-emerald-500">
                     {formatBytes(resultCompTotal)}
                   </div>
                 </div>
                 <div
                   style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                  className="rounded-xl border p-3"
+                  className="rounded-xl border p-2.5 sm:p-3"
                 >
-                  <div style={{ color: 'var(--text-muted)' }} className="text-[11px] font-semibold">
-                    Space Saved
+                  <div style={{ color: 'var(--text-muted)' }} className="text-[10px] sm:text-[11px] font-semibold">
+                    Saved
                   </div>
-                  <div className="mt-0.5 font-mono text-lg font-black">
-                    {resultSavedTotal > 0 ? `${resultSavedPct}% (${formatBytes(resultSavedTotal)})` : 'Already Optimal'}
+                  <div className="mt-0.5 font-mono text-sm sm:text-lg font-black">
+                    {resultSavedTotal > 0 ? `${resultSavedPct}%` : 'Optimal'}
                   </div>
                 </div>
               </div>

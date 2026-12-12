@@ -4,6 +4,7 @@ import jsQR from 'jsqr';
 import { Camera } from 'lucide-react';
 import { Dropzone } from '../../components/Dropzone';
 import { CopyButton, Panel, PrimaryButton, StatCard } from '../../components/UiPrimitives';
+import { useReceiveHandoffFile } from '../../context/ToolHandoffContext';
 import { downloadText, loadImageFromFile } from '../../utils/fileHelpers';
 
 /* 1. QR Code Generator */
@@ -218,6 +219,9 @@ const UtmBuilder: React.FC = () => {
 /* 6. Word & Read-Time Counter */
 const WordCounter: React.FC = () => {
   const [text, setText] = useState('Velocity runs 100 local tools instantaneously in your browser with zero uploads.');
+  useReceiveHandoffFile('word-counter', async (f) => {
+    setText(await f.text());
+  });
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   return (
     <div className="space-y-4">
@@ -268,6 +272,9 @@ const TextDiff: React.FC = () => {
 /* 8. CSV & JSON Data Cleaner */
 const CsvJsonCleaner: React.FC = () => {
   const [raw, setRaw] = useState('name,role,city\nAlice,Designer,NYC\nBob,Engineer,SF\nAlice,Designer,NYC');
+  useReceiveHandoffFile('csv-json-cleaner', async (f) => {
+    setRaw(await f.text());
+  });
   const lines = raw.trim().split(/\r?\n/).filter(Boolean);
   const uniqueLines = [lines[0], ...Array.from(new Set(lines.slice(1)))].filter(Boolean);
 
@@ -297,6 +304,9 @@ const CsvJsonCleaner: React.FC = () => {
 /* 9. Text Formatter & Regex */
 const TextFormatter: React.FC = () => {
   const [text, setText] = useState('  hello world\n  hello world\n  velocity tools  ');
+  useReceiveHandoffFile('text-formatter', async (f) => {
+    setText(await f.text());
+  });
   const [find, setFind] = useState(''); const [rep, setRep] = useState('');
   const apply = (fn: (s: string) => string) => setText(fn(text));
 

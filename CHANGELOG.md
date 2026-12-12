@@ -4,6 +4,21 @@ All notable improvements, bug fixes, and architectural upgrades to **Velocity** 
 
 ---
 
+## [v1.13.0] — 2026-12-12 — Mobile-First Responsive Overhaul & Direct Smart Drop Handoff
+
+### Fixed & Upgraded
+- **Direct Smart Drop File Handoff (`src/components/OverviewDirectory.tsx`, `src/context/ToolHandoffContext.tsx`, 35 tools)**:
+  - Fixed Smart Drop buttons to transfer dropped files via `handoffFiles` instead of dropping the upload on navigation, added multi-file support (`+ Add`) with smart multi-PDF / multi-image detection, and added an idempotent `claimHandoff` guard for React StrictMode.
+  - Added multi-file and direct file receivers across `MergePdfTool`, `CompressPdfTool`, `WordToPdfTool`, `ExcelToPdfTool`, `PptxToPdfTool`, `MarkdownToPdfTool`, `ImageToolkit` (12 tools), `FilesMediaToolkit` (5 tools), and `QrTextToolkit` (3 tools) — bringing auto-load handoffs to `35` tools.
+- **Mobile Navigation, Shell & Home Workbench (`index.html`, `src/index.css`, `src/components/TopNavbar.tsx`, `src/App.tsx`, `src/components/OverviewDirectory.tsx`, `src/components/Dropzone.tsx`)**:
+  - Exposed mobile Search, Theme Switcher, and scrollable Browse Category Drawer directly in `TopNavbar` below `640px`.
+  - Turned Quick Dock, Category Explorer tabs, and `Recently Used & Featured` showcase cards into smooth mobile horizontal swipe rows / snap carousel; added `overflow-x: clip`, `touch-action: manipulation`, and desktop-scoped hover lifts in `src/index.css`.
+- **Mobile Organize PDF, Merge, Split, Compress & Studio Polish**:
+  - **Organize PDF (`OrganizePdfTool.tsx`, `CropModal.tsx`, `ResizeModal.tsx`)**: Scoped the multi-row toolbar sticky behavior to desktop (`md:sticky`), added collapsible mobile `More` drawer, added **Touch Pick-up & Move** reordering (`movingUid`), switched to `2×` / `3×` mobile page grids, added a sticky bottom mobile action dock (`md:hidden`), and enlarged crop drag handles (`h-5 w-5 sm:h-3.5 sm:w-3.5` + `touch-none`).
+  - **Merge, Split, Compress, Image-PDF, Image Editor & Secondary Tools (`MergePdfTool.tsx`, `SplitPdfTool.tsx`, `CompressPdfTool.tsx`, `ImagesToPdfTool.tsx`, `PdfToImagesTool.tsx`, `ImageCropModal.tsx`, `PdfRedactorTool.tsx`, `ImageEditorTool.tsx`, `PdfToolkit.tsx`, `BusinessToolkit.tsx`, `ProductivityToolkit.tsx`)**: Scoped tall multi-row toolbars to `md:sticky`, added mobile sticky bottom export docks, compact `2×2` Split mode tabs, responsive redactor thumbnail strip, and eliminated fixed-width overflow traps.
+
+---
+
 ## [v1.12.0] — 2026-12-12 — Vault Storage Engine, Downloads Section & Doodle / Midnight Redesign
 
 ### Added & Upgraded

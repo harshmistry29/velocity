@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { PrimaryButton } from '../../components/UiPrimitives';
 import { useToast } from '../../context/ToastContext';
-import { useToolHandoff } from '../../context/ToolHandoffContext';
+import { useReceiveHandoffFile, useToolHandoff } from '../../context/ToolHandoffContext';
 import { downloadBlob, downloadText, formatBytes, stripExtension } from '../../utils/fileHelpers';
 import { pdfBytesToBlob } from '../../utils/pdfClient';
 import { buildExactVisualPdfFromDom, buildRichPdfFromHtml } from './richPdfBuilder';
@@ -208,6 +208,10 @@ export const MarkdownToPdfTool: React.FC = () => {
     setResult(null);
     showToast(`Loaded "${f.name}"`);
   };
+
+  useReceiveHandoffFile('markdown-html-pdf', (f) => {
+    void handleLoadFile([f]);
+  });
 
   const exportPdf = async () => {
     if (busy) return;

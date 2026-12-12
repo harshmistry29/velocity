@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { PDFDocument } from '@cantoo/pdf-lib';
 import {
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   Ban,
   Check,
@@ -19,6 +20,7 @@ import {
   Maximize2,
   Merge,
   Minimize2,
+  MoreHorizontal,
   RotateCcw,
   RotateCw,
   Scissors,
@@ -26,6 +28,7 @@ import {
   Stamp,
   Trash2,
   Undo2,
+  X,
   ZoomIn,
 } from 'lucide-react';
 import { Dropzone } from '../../components/Dropzone';
@@ -103,6 +106,8 @@ export const OrganizePdfTool: React.FC = () => {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [justMovedUid, setJustMovedUid] = useState<string | null>(null);
+  const [movingUid, setMovingUid] = useState<string | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const [jumpEditUid, setJumpEditUid] = useState<string | null>(null);
   const [jumpValue, setJumpValue] = useState('');
@@ -202,6 +207,7 @@ export const OrganizePdfTool: React.FC = () => {
     setHistory((h) => h.slice(0, -1));
     setItems(prev);
     setSelectedUids(new Set());
+    setMovingUid(null);
     setResult(null);
     showToast('Undid last change');
   };
@@ -240,6 +246,8 @@ export const OrganizePdfTool: React.FC = () => {
       setItems(initialItems);
       setHistory([]);
       setSelectedUids(new Set());
+      setMovingUid(null);
+      setMoreOpen(false);
       setLastSelectedIdx(null);
       setThumbs({});
       setThumbsDone(0);
@@ -381,6 +389,21 @@ export const OrganizePdfTool: React.FC = () => {
     if (!moved.excluded && landedPos > 0) {
       showToast(`Inserted at Page ${landedPos}`);
     }
+  };
+
+  const moveItemToIndex = (fromIdx: number, toIdx: number) => {
+    if (fromIdx === toIdx) {
+      setMovingUid(null);
+      return;
+    }
+    const next = [...items];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    commitChange(next);
+    flashCard(moved.uid);
+    setMovingUid(null);
+    const landedPos = next.slice(0, toIdx + 1).filter((it) => !it.excluded).length;
+    showToast(landedPos > 0 ? `Moved page to Page ${landedPos}` : 'Moved card');
   };
 
   // 2-step delete: Dustbin -> Excluded in-place white card (Restore OR Remove Now)
@@ -586,6 +609,7 @@ export const OrganizePdfTool: React.FC = () => {
     });
     commitChange(restored);
     setSelectedUids(new Set());
+    setMovingUid(null);
     showToast('Reset document to original pages');
   };
 
@@ -595,6 +619,8 @@ export const OrganizePdfTool: React.FC = () => {
     setItems([]);
     setHistory([]);
     setSelectedUids(new Set());
+    setMovingUid(null);
+    setMoreOpen(false);
     setThumbs({});
     setThumbsDone(0);
     setThumbsActive(false);
@@ -718,8 +744,10 @@ export const OrganizePdfTool: React.FC = () => {
     if (next) setCropTargetUid(next.uid);
   };
 
-  // Drag insertion preview info
+  // Drag insertion preview & touch move lookup
   const dragSourceItem = dragIdx !== null ? items[dragIdx] : null;
+  const movingIdx = movingUid ? items.findIndex((it) => it.uid === movingUid) : -1;
+  const movingSourceItem = movingIdx !== -1 ? items[movingIdx] : null;
   const activeInsertPreviewPos = useMemo(() => {
     if (dragIdx === null || !dropTarget) return null;
     const adj = getAdjustedDropIndex(dragIdx, dropTarget);
@@ -733,16 +761,17 @@ export const OrganizePdfTool: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Workflow steps */}
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+      <div className="vel-rail-hide-scroll flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 text-[11px] font-bold">
         {[
-          { step: '1', label: 'Load PDF', active: !file, done: !!file },
+          { step: '1', label: 'Load PDF', short: 'Load', active: !file, done: !!file },
           {
             step: '2',
             label: 'Arrange, Rotate, Crop, Resize, Exclude or Extract',
+            short: 'Edit Pages',
             active: !!file && !result,
             done: !!result,
           },
-          { step: '3', label: 'Download or Continue', active: !!result, done: !!result },
+          { step: '3', label: 'Download or Continue', short: 'Save', active: !!result, done: !!result },
         ].map((s, idx) => (
           <React.Fragment key={s.step}>
             <div
@@ -759,12 +788,13 @@ export const OrganizePdfTool: React.FC = () => {
                     : 'var(--text-muted)',
                 borderColor: s.done ? 'rgba(16, 185, 129, 0.4)' : 'var(--border-app)',
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1"
             >
               <span className="font-mono text-[10px] font-black">{s.done ? '✓' : s.step}</span>
-              <span>{s.label}</span>
+              <span className="sm:hidden">{s.short}</span>
+              <span className="hidden sm:inline">{s.label}</span>
             </div>
-            {idx < 2 && <ArrowRight style={{ color: 'var(--text-muted)' }} className="h-3 w-3 opacity-50" />}
+            {idx < 2 && <ArrowRight style={{ color: 'var(--text-muted)' }} className="h-3 w-3 shrink-0 opacity-50" />}
           </React.Fragment>
         ))}
       </div>
@@ -908,77 +938,78 @@ export const OrganizePdfTool: React.FC = () => {
 
       {/* Main Organize Workspace */}
       {file && (
-        <div className="v-card p-4 sm:p-5 space-y-4">
+        <div className="v-card p-3 sm:p-5 space-y-3 sm:space-y-4">
           {/* File Status & Export Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-app)] pb-3.5">
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
-                <FileCheck2 className="h-3.5 w-3.5" />
-                {file.name}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-app)] pb-3 sm:pb-3.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                <FileCheck2 className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{file.name}</span>
               </span>
               <span
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="rounded-full border border-[var(--border-app)] px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                className="rounded-full border border-[var(--border-app)] px-2 sm:px-2.5 py-0.5 font-mono text-[10.5px] sm:text-[11px] font-bold"
               >
-                {activeItems.length} in final PDF
+                {activeItems.length} pages
               </span>
               {excludedItems.length > 0 && (
-                <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-rose-500">
+                <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-mono text-[10.5px] font-bold text-rose-500">
                   {excludedItems.length} excluded
                 </span>
               )}
               {stats.rotated > 0 && (
-                <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-500">
-                  {stats.rotated} rotated
+                <span className="rounded-full bg-sky-500/15 px-2 py-0.5 font-mono text-[10.5px] font-bold text-sky-500">
+                  {stats.rotated} rot
                 </span>
               )}
               {stats.cropped > 0 && (
-                <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                  {stats.cropped} cropped
+                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[10.5px] font-bold text-amber-600 dark:text-amber-400">
+                  {stats.cropped} crop
                 </span>
               )}
               {stats.resized > 0 && (
-                <span className="rounded-full bg-violet-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-violet-500">
+                <span className="rounded-full bg-violet-500/15 px-2 py-0.5 font-mono text-[10.5px] font-bold text-violet-500">
                   {stats.resized} resized
                 </span>
               )}
               {thumbsActive && thumbsDone < originalPageCount && (
                 <span style={{ color: 'var(--text-muted)' }} className="inline-flex items-center gap-1 font-mono text-[10.5px]">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  Previews {thumbsDone}/{originalPageCount}
+                  {thumbsDone}/{originalPageCount}
                 </span>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <input
                 type="text"
                 value={outputName}
                 onChange={(e) => setOutputName(e.target.value)}
                 aria-label="Organized output filename"
-                className="w-44 sm:w-52 px-2.5 py-1.5 font-mono text-xs"
+                className="min-w-0 flex-1 sm:flex-none sm:w-52 px-2.5 py-1.5 font-mono text-xs"
               />
               <PrimaryButton
                 disabled={activeItems.length === 0 || busy}
                 onClick={() => void runExport('organized')}
                 icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+                className="shrink-0"
               >
-                {busy ? `Saving (${progress.percent}%)...` : 'Save Organized PDF'}
+                {busy ? `${progress.percent}%` : <><span className="sm:hidden">Save PDF</span><span className="hidden sm:inline">Save Organized PDF</span></>}
               </PrimaryButton>
             </div>
           </div>
 
-          {/* Selection Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span style={{ color: 'var(--text-muted)' }} className="font-mono font-bold uppercase mr-1">
+          {/* Selection Row — Clean single horizontal strip on mobile */}
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <div className="vel-rail-hide-scroll flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap py-0.5">
+              <span style={{ color: 'var(--text-muted)' }} className="hidden sm:inline font-mono font-bold uppercase mr-1 shrink-0">
                 Select:
               </span>
               <button
                 type="button"
                 onClick={selectAllActive}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn px-2 py-1 font-bold"
+                className="v-btn shrink-0 px-2.5 sm:px-2 py-1 font-bold"
               >
                 All ({activeItems.length})
               </button>
@@ -986,7 +1017,7 @@ export const OrganizePdfTool: React.FC = () => {
                 type="button"
                 onClick={() => selectOddEven('odd')}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn px-2 py-1 font-bold"
+                className="v-btn shrink-0 px-2.5 sm:px-2 py-1 font-bold"
               >
                 Odd
               </button>
@@ -994,7 +1025,7 @@ export const OrganizePdfTool: React.FC = () => {
                 type="button"
                 onClick={() => selectOddEven('even')}
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn px-2 py-1 font-bold"
+                className="v-btn shrink-0 px-2.5 sm:px-2 py-1 font-bold"
               >
                 Even
               </button>
@@ -1003,12 +1034,12 @@ export const OrganizePdfTool: React.FC = () => {
                   type="button"
                   onClick={clearSelection}
                   style={{ backgroundColor: 'var(--bg-muted)' }}
-                  className="v-btn px-2 py-1 font-bold text-rose-500"
+                  className="v-btn shrink-0 px-2.5 sm:px-2 py-1 font-bold text-rose-500"
                 >
                   Clear ({selectedUids.size})
                 </button>
               )}
-              <div className="flex items-center gap-1 ml-1">
+              <div className="hidden sm:flex items-center gap-1 ml-1 shrink-0">
                 <input
                   type="text"
                   value={rangeInput}
@@ -1028,7 +1059,7 @@ export const OrganizePdfTool: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               {history.length > 0 && (
                 <button
                   type="button"
@@ -1037,7 +1068,7 @@ export const OrganizePdfTool: React.FC = () => {
                   style={{ backgroundColor: 'var(--bg-muted)' }}
                   className="v-btn inline-flex items-center gap-1 px-2.5 py-1 font-bold"
                 >
-                  <Undo2 className="h-3 w-3" /> Undo
+                  <Undo2 className="h-3 w-3" /> <span className="hidden sm:inline">Undo</span>
                 </button>
               )}
               <div className="flex items-center gap-0.5 rounded-lg border border-[var(--border-app)] p-0.5">
@@ -1047,7 +1078,8 @@ export const OrganizePdfTool: React.FC = () => {
                   style={density === 'comfort' ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' } : {}}
                   className="rounded-md px-2 py-1 text-[10.5px] font-bold"
                 >
-                  Large
+                  <span className="sm:hidden">2×</span>
+                  <span className="hidden sm:inline">Large</span>
                 </button>
                 <button
                   type="button"
@@ -1055,13 +1087,14 @@ export const OrganizePdfTool: React.FC = () => {
                   style={density === 'compact' ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' } : {}}
                   className="rounded-md px-2 py-1 text-[10.5px] font-bold"
                 >
-                  Compact
+                  <span className="sm:hidden">3×</span>
+                  <span className="hidden sm:inline">Compact</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Sticky Power Action Bar (always reachable while scrolling) */}
+          {/* Power Action Bar — Sticky ONLY on md+, single clean horizontal strip on phones! */}
           <div
             style={{
               backgroundColor:
@@ -1071,151 +1104,286 @@ export const OrganizePdfTool: React.FC = () => {
               borderColor: selectedUids.size > 0 ? 'var(--accent)' : 'var(--border-strong)',
               boxShadow: 'var(--shadow-sm)',
             }}
-            className="sticky top-[60px] z-30 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-xs backdrop-blur-md"
+            className="md:sticky md:top-[64px] z-20 rounded-xl border p-2 sm:p-2.5 text-xs backdrop-blur-md space-y-2"
           >
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-extrabold mr-1">
-                {selectedUids.size > 0 ? `${selectedUids.size} Selected:` : 'All Active:'}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="vel-rail-hide-scroll flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto flex-nowrap md:flex-wrap py-0.5">
+                <span className="hidden md:inline font-extrabold mr-1 shrink-0">
+                  {selectedUids.size > 0 ? `${selectedUids.size} Selected:` : 'All Active:'}
+                </span>
 
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => rotateTargetPages(-90)}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
-              >
-                <RotateCcw className="h-3.5 w-3.5" /> -90°
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => rotateTargetPages(90)}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
-              >
-                <RotateCw className="h-3.5 w-3.5" /> +90°
-              </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => rotateTargetPages(-90)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> -90°
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => rotateTargetPages(90)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                >
+                  <RotateCw className="h-3.5 w-3.5" /> +90°
+                </button>
 
-              <button
-                type="button"
-                disabled={busy || cropEligibleList.length === 0}
-                onClick={() => {
-                  const target =
-                    cropEligibleList.find((it) => selectedUids.has(it.uid)) ?? cropEligibleList[0];
-                  if (target) setCropTargetUid(target.uid);
-                }}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-40"
-              >
-                <Crop className="h-3.5 w-3.5" /> Crop
-              </button>
+                <button
+                  type="button"
+                  disabled={busy || cropEligibleList.length === 0}
+                  onClick={() => {
+                    const target =
+                      cropEligibleList.find((it) => selectedUids.has(it.uid)) ?? cropEligibleList[0];
+                    if (target) setCropTargetUid(target.uid);
+                  }}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-40"
+                >
+                  <Crop className="h-3.5 w-3.5" /> Crop
+                </button>
 
-              <button
-                type="button"
-                disabled={busy || activeItems.length === 0}
-                onClick={() => setResizeOpen(true)}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-40"
-              >
-                <Maximize2 className="h-3.5 w-3.5" /> Resize
-              </button>
+                <button
+                  type="button"
+                  disabled={busy || activeItems.length === 0}
+                  onClick={() => setResizeOpen(true)}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold disabled:opacity-40"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" /> Resize
+                </button>
 
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => insertBlankPage()}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
-              >
-                <FilePlus2 className="h-3.5 w-3.5" /> + Blank
-              </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => insertBlankPage()}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                >
+                  <FilePlus2 className="h-3.5 w-3.5" /> + Blank
+                </button>
 
-              {selectedUids.size > 0 && (
-                <>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void runExport('extracted')}
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                    className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-extrabold"
-                  >
-                    <FileOutput className="h-3.5 w-3.5" /> Extract ({selectedUids.size})
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={excludeSelected}
-                    style={{ backgroundColor: 'var(--bg-muted)' }}
-                    className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold text-rose-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" /> Exclude ({selectedUids.size})
-                  </button>
-                </>
-              )}
+                {/* Mobile More toggle */}
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((v) => !v)}
+                  style={
+                    moreOpen
+                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
+                      : { backgroundColor: 'var(--bg-muted)' }
+                  }
+                  className="v-btn md:hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                >
+                  <MoreHorizontal className="h-3.5 w-3.5" /> More
+                </button>
+
+                {selectedUids.size > 0 && (
+                  <div className="hidden md:flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void runExport('extracted')}
+                      style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                      className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-extrabold"
+                    >
+                      <FileOutput className="h-3.5 w-3.5" /> Extract ({selectedUids.size})
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={excludeSelected}
+                      style={{ backgroundColor: 'var(--bg-muted)' }}
+                      className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold text-rose-500"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Exclude ({selectedUids.size})
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="hidden md:flex flex-wrap items-center gap-1.5">
+                {excludedItems.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={restoreAllExcluded}
+                      style={{ backgroundColor: 'var(--bg-muted)' }}
+                      className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400"
+                    >
+                      <Undo2 className="h-3.5 w-3.5" /> Restore Excluded ({excludedItems.length})
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || activeItems.length === 0}
+                      onClick={removeAllExcluded}
+                      style={{ backgroundColor: 'var(--bg-muted)' }}
+                      className="v-btn px-2.5 py-1.5 font-bold text-rose-500 disabled:opacity-40"
+                    >
+                      Remove Excluded Now
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  disabled={busy || items.length < 2}
+                  onClick={() => commitChange([...items].reverse())}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn px-2.5 py-1.5 font-bold disabled:opacity-40"
+                >
+                  Reverse
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={resetAll}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn px-2.5 py-1.5 font-bold"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={clearFile}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn px-2.5 py-1.5 font-bold text-rose-500"
+                >
+                  Change PDF
+                </button>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {excludedItems.length > 0 && (
-                <>
+            {/* Mobile Collapsible Secondary Actions Drawer */}
+            {moreOpen && (
+              <div className="md:hidden border-t border-[var(--border-app)] pt-2 space-y-2 animate-enter">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={rangeInput}
+                    onChange={(e) => setRangeInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && applyRangeSelect()}
+                    placeholder="Select range e.g. 1-3, 5"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 font-mono text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={applyRangeSelect}
+                    style={{ backgroundColor: 'var(--bg-muted)' }}
+                    className="v-btn px-3 py-1.5 text-xs font-bold shrink-0"
+                  >
+                    Pick
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {excludedItems.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={restoreAllExcluded}
+                        style={{ backgroundColor: 'var(--bg-muted)' }}
+                        className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400"
+                      >
+                        <Undo2 className="h-3.5 w-3.5" /> Restore ({excludedItems.length})
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy || activeItems.length === 0}
+                        onClick={removeAllExcluded}
+                        style={{ backgroundColor: 'var(--bg-muted)' }}
+                        className="v-btn px-2.5 py-1.5 font-bold text-rose-500 disabled:opacity-40"
+                      >
+                        Purge Excluded
+                      </button>
+                    </>
+                  )}
+                  {selectedUids.size === 1 && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        const uid = Array.from(selectedUids)[0];
+                        const targetIdx = items.findIndex((x) => x.uid === uid);
+                        if (targetIdx !== -1) duplicateItem(targetIdx);
+                      }}
+                      style={{ backgroundColor: 'var(--bg-muted)' }}
+                      className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold"
+                    >
+                      <CopyPlus className="h-3.5 w-3.5" /> Duplicate
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busy || items.length < 2}
+                    onClick={() => commitChange([...items].reverse())}
+                    style={{ backgroundColor: 'var(--bg-muted)' }}
+                    className="v-btn px-2.5 py-1.5 font-bold disabled:opacity-40"
+                  >
+                    Reverse All
+                  </button>
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={restoreAllExcluded}
+                    onClick={resetAll}
                     style={{ backgroundColor: 'var(--bg-muted)' }}
-                    className="v-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400"
+                    className="v-btn px-2.5 py-1.5 font-bold"
                   >
-                    <Undo2 className="h-3.5 w-3.5" /> Restore Excluded ({excludedItems.length})
+                    Reset
                   </button>
                   <button
                     type="button"
-                    disabled={busy || activeItems.length === 0}
-                    onClick={removeAllExcluded}
+                    disabled={busy}
+                    onClick={clearFile}
                     style={{ backgroundColor: 'var(--bg-muted)' }}
-                    className="v-btn px-2.5 py-1.5 font-bold text-rose-500 disabled:opacity-40"
+                    className="v-btn px-2.5 py-1.5 font-bold text-rose-500"
                   >
-                    Remove Excluded Now
+                    Change PDF
                   </button>
-                </>
-              )}
-              <button
-                type="button"
-                disabled={busy || items.length < 2}
-                onClick={() => commitChange([...items].reverse())}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn px-2.5 py-1.5 font-bold disabled:opacity-40"
-              >
-                Reverse
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={resetAll}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn px-2.5 py-1.5 font-bold"
-              >
-                Reset
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={clearFile}
-                style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="v-btn px-2.5 py-1.5 font-bold text-rose-500"
-              >
-                Change PDF
-              </button>
-            </div>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Live Drag Status Banner */}
+          {/* Touch Pick-up & Move Guidance Banner */}
+          {movingSourceItem && (
+            <div
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--accent) 14%, var(--bg-card))',
+                borderColor: 'var(--accent)',
+              }}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3 py-2 text-xs font-bold animate-enter"
+            >
+              <span>
+                Picked up{' '}
+                <strong>
+                  {movingSourceItem.isBlank
+                    ? 'Blank Page'
+                    : `Page ${activePosMap.get(movingSourceItem.uid) ?? movingSourceItem.pageNum}`}
+                </strong>{' '}
+                — tap any card below to place it there
+              </span>
+              <button
+                type="button"
+                onClick={() => setMovingUid(null)}
+                style={{ backgroundColor: 'var(--bg-card)' }}
+                className="v-btn inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-extrabold"
+              >
+                <X className="h-3 w-3" /> Cancel
+              </button>
+            </div>
+          )}
+
+          {/* Live Drag Status Banner (Desktop) */}
           {dragSourceItem && (
             <div
               style={{
                 backgroundColor: 'color-mix(in srgb, var(--accent) 12%, var(--bg-muted))',
                 borderColor: 'var(--accent)',
               }}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed px-3.5 py-2 text-xs font-bold"
+              className="hidden sm:flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed px-3.5 py-2 text-xs font-bold"
             >
               <span>
                 Dragging{' '}
@@ -1234,12 +1402,12 @@ export const OrganizePdfTool: React.FC = () => {
             </div>
           )}
 
-          {/* Page Grid with FLIP Sliding + Insertion Gap Preview */}
+          {/* Page Grid with FLIP Sliding + Touch Move + Desktop Drag Preview */}
           <div
-            className={`grid gap-3.5 ${
+            className={`grid gap-2.5 sm:gap-3.5 ${
               density === 'compact'
-                ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6'
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+                ? 'grid-cols-3 md:grid-cols-4 lg:grid-cols-6'
+                : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
             }`}
           >
             {items.map((it, idx) => {
@@ -1362,7 +1530,7 @@ export const OrganizePdfTool: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5">
                       <button
                         type="button"
                         disabled={busy}
@@ -1377,7 +1545,7 @@ export const OrganizePdfTool: React.FC = () => {
                         onClick={() => removeNowSingle(it.uid)}
                         className="v-btn inline-flex items-center justify-center gap-1 border-rose-500/40 bg-rose-500/12 px-2 py-1.5 text-[11px] font-extrabold text-rose-600 dark:text-rose-400"
                       >
-                        <Trash2 className="h-3 w-3" /> Remove Now
+                        <Trash2 className="h-3 w-3" /> Remove<span className="hidden sm:inline"> Now</span>
                       </button>
                     </div>
                   </div>
@@ -1423,15 +1591,23 @@ export const OrganizePdfTool: React.FC = () => {
                     setDragIdx(null);
                     setDropTarget(null);
                   }}
+                  onClick={() => {
+                    if (movingUid) {
+                      if (movingUid === it.uid) setMovingUid(null);
+                      else if (movingIdx !== -1) moveItemToIndex(movingIdx, idx);
+                    }
+                  }}
                   style={{
                     backgroundColor: isSelected
                       ? 'color-mix(in srgb, var(--accent) 10%, var(--bg-muted))'
                       : 'var(--bg-muted)',
-                    borderColor: isSelected ? 'var(--accent)' : 'var(--border-app)',
+                    borderColor: movingUid === it.uid || isSelected ? 'var(--accent)' : 'var(--border-app)',
                   }}
-                  className={`v-card relative flex flex-col justify-between gap-2 p-2.5 select-none ${
+                  className={`v-card relative flex flex-col justify-between gap-1.5 sm:gap-2 p-2 sm:p-2.5 select-none ${
                     isDragging ? 'opacity-40 scale-[0.96]' : ''
-                  } ${isSelected ? 'ring-2 ring-[var(--accent)]/60' : ''} ${
+                  } ${movingUid === it.uid ? 'ring-2 ring-[var(--accent)] ring-offset-1' : isSelected ? 'ring-2 ring-[var(--accent)]/60' : ''} ${
+                    movingUid && movingUid !== it.uid ? 'cursor-pointer ring-1 ring-dashed ring-[var(--accent)]/60' : ''
+                  } ${
                     isJustMoved ? 'animate-inserted' : ''
                   } ${
                     dropSide === 'before'
@@ -1512,20 +1688,25 @@ export const OrganizePdfTool: React.FC = () => {
                           }}
                           title="Click to jump directly to any page number"
                           style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                          className="rounded px-1.5 py-0.5 font-mono text-[10px] font-black hover:brightness-110"
+                          className="rounded px-1.5 py-0.5 font-mono text-[10px] font-black hover:brightness-110 whitespace-nowrap"
                         >
-                          Page {activePos}
+                          {
+                            <>
+                              <span className="sm:hidden">P.{activePos}</span>
+                              <span className="hidden sm:inline">Page {activePos}</span>
+                            </>
+                          }
                         </button>
                       )}
 
                       {it.isBlank ? (
-                        <span style={{ color: 'var(--text-muted)' }} className="truncate font-mono text-[9.5px] font-bold">
+                        <span style={{ color: 'var(--text-muted)' }} className="hidden sm:inline truncate font-mono text-[9.5px] font-bold">
                           Blank
                         </span>
                       ) : moved ? (
                         <span
                           style={{ color: 'var(--text-muted)' }}
-                          className="truncate font-mono text-[9.5px] font-bold"
+                          className="hidden sm:inline truncate font-mono text-[9.5px] font-bold"
                           title={`Originally Page ${it.pageNum}`}
                         >
                           (was P.{it.pageNum})
@@ -1533,10 +1714,28 @@ export const OrganizePdfTool: React.FC = () => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMovingUid((curr) => (curr === it.uid ? null : it.uid));
+                        }}
+                        title="Pick up and tap destination page to move"
+                        style={
+                          movingUid === it.uid
+                            ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
+                            : { backgroundColor: 'var(--bg-card)' }
+                        }
+                        className="v-btn sm:hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9.5px] font-extrabold shrink-0"
+                      >
+                        <ArrowLeftRight className="h-2.5 w-2.5" />
+                        {density !== 'compact' && <span>{movingUid === it.uid ? 'Moving' : 'Move'}</span>}
+                      </button>
                       <span
                         style={{ color: 'var(--text-muted)' }}
-                        className="cursor-grab active:cursor-grabbing p-0.5"
+                        className="hidden sm:inline cursor-grab active:cursor-grabbing p-0.5"
                         title="Drag card between pages to reorder"
                       >
                         <GripVertical className="h-3.5 w-3.5" />
@@ -1550,7 +1749,7 @@ export const OrganizePdfTool: React.FC = () => {
                           }}
                           title="Inspect & Crop Page"
                           style={{ backgroundColor: 'var(--bg-card)' }}
-                          className="v-btn p-1"
+                          className="v-btn hidden sm:inline-flex p-1"
                         >
                           <ZoomIn className="h-3 w-3" />
                         </button>
@@ -1560,7 +1759,14 @@ export const OrganizePdfTool: React.FC = () => {
 
                   {/* Page Thumbnail Preview */}
                   <div
-                    onClick={() => !it.isBlank && setCropTargetUid(it.uid)}
+                    onClick={() => {
+                      if (movingUid) {
+                        if (movingUid === it.uid) setMovingUid(null);
+                        else if (movingIdx !== -1) moveItemToIndex(movingIdx, idx);
+                        return;
+                      }
+                      if (!it.isBlank) setCropTargetUid(it.uid);
+                    }}
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-app)' }}
                     className={`group/thumb relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-lg border ${
                       !it.isBlank ? 'cursor-pointer' : ''
@@ -1604,9 +1810,18 @@ export const OrganizePdfTool: React.FC = () => {
                       </div>
                     )}
 
-                    {!it.isBlank && (
-                      <div className="pointer-events-none absolute top-1.5 right-1.5 rounded-md bg-black/65 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white opacity-0 transition-opacity group-hover/thumb:opacity-100">
+                    {!it.isBlank && !movingUid && (
+                      <div className="hidden sm:block pointer-events-none absolute top-1.5 right-1.5 rounded-md bg-black/65 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white opacity-0 transition-opacity group-hover/thumb:opacity-100">
                         Inspect / Crop
+                      </div>
+                    )}
+
+                    {movingUid && movingUid !== it.uid && (
+                      <div
+                        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                        className="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-lg py-1.5 text-center font-mono text-[10px] font-black shadow-md"
+                      >
+                        Tap to Place Here
                       </div>
                     )}
 
@@ -1644,7 +1859,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Move left"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1 disabled:opacity-30"
+                        className="v-btn p-1.5 sm:p-1 disabled:opacity-30"
                       >
                         <ArrowLeft className="h-3 w-3" />
                       </button>
@@ -1657,7 +1872,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Move right"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1 disabled:opacity-30"
+                        className="v-btn p-1.5 sm:p-1 disabled:opacity-30"
                       >
                         <ArrowRight className="h-3 w-3" />
                       </button>
@@ -1673,7 +1888,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Rotate +90°"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1 disabled:opacity-30"
+                        className={`v-btn p-1.5 sm:p-1 disabled:opacity-30 ${density === 'compact' ? 'hidden sm:inline-flex' : ''}`}
                       >
                         <RotateCw className="h-3 w-3" />
                       </button>
@@ -1687,7 +1902,7 @@ export const OrganizePdfTool: React.FC = () => {
                           }}
                           title="Crop & Inspect"
                           style={{ backgroundColor: 'var(--bg-card)' }}
-                          className="v-btn p-1 disabled:opacity-30"
+                          className="v-btn hidden sm:inline-flex p-1 disabled:opacity-30"
                         >
                           <Crop className="h-3 w-3" />
                         </button>
@@ -1702,7 +1917,7 @@ export const OrganizePdfTool: React.FC = () => {
                           }}
                           title="Duplicate page"
                           style={{ backgroundColor: 'var(--bg-card)' }}
-                          className="v-btn p-1 disabled:opacity-30"
+                          className="v-btn hidden sm:inline-flex p-1 disabled:opacity-30"
                         >
                           <CopyPlus className="h-3 w-3" />
                         </button>
@@ -1716,7 +1931,7 @@ export const OrganizePdfTool: React.FC = () => {
                         }}
                         title="Exclude page from PDF"
                         style={{ backgroundColor: 'var(--bg-card)' }}
-                        className="v-btn p-1 text-rose-500 disabled:opacity-30"
+                        className="v-btn p-1.5 sm:p-1 text-rose-500 disabled:opacity-30"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -1726,6 +1941,78 @@ export const OrganizePdfTool: React.FC = () => {
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* Thumb-Zone Mobile Sticky Bottom Action Bar */}
+      {file && (
+        <div
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-md)' }}
+          className="md:hidden sticky bottom-2.5 z-30 vel-safe-bottom rounded-2xl border p-2.5 backdrop-blur-md"
+        >
+          {movingSourceItem ? (
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-extrabold truncate">
+                Tap any page to insert {movingSourceItem.isBlank ? 'Blank' : `P.${activePosMap.get(movingSourceItem.uid) ?? movingSourceItem.pageNum}`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMovingUid(null)}
+                style={{ backgroundColor: 'var(--bg-muted)' }}
+                className="v-btn shrink-0 px-3 py-1.5 font-extrabold"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : selectedUids.size > 0 ? (
+            <div className="flex items-center justify-between gap-1.5 text-xs">
+              <span className="font-black px-1 shrink-0">{selectedUids.size} sel</span>
+              <div className="flex items-center gap-1.5 overflow-x-auto vel-rail-hide-scroll">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void runExport('extracted')}
+                  className="v-btn-accent shrink-0 inline-flex items-center gap-1 px-3 py-1.5 font-extrabold"
+                >
+                  <FileOutput className="h-3.5 w-3.5" /> Extract
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={excludeSelected}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 font-bold text-rose-500"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Exclude
+                </button>
+                <button
+                  type="button"
+                  onClick={clearSelection}
+                  style={{ backgroundColor: 'var(--bg-muted)' }}
+                  className="v-btn shrink-0 px-2.5 py-1.5 font-bold"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 text-xs">
+                <div className="font-black">{activeItems.length} pages ready</div>
+                <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10.5px]">
+                  Tap card to crop • Tap Move to reorder
+                </div>
+              </div>
+              <PrimaryButton
+                disabled={activeItems.length === 0 || busy}
+                onClick={() => void runExport('organized')}
+                icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+                className="shrink-0 py-2.5"
+              >
+                {busy ? `${progress.percent}%` : 'Save PDF'}
+              </PrimaryButton>
+            </div>
+          )}
         </div>
       )}
 

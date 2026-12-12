@@ -20,7 +20,7 @@ import {
 import { Dropzone } from '../../components/Dropzone';
 import { PrimaryButton } from '../../components/UiPrimitives';
 import { useToast } from '../../context/ToastContext';
-import { useToolHandoff } from '../../context/ToolHandoffContext';
+import { useReceiveHandoffFile, useToolHandoff } from '../../context/ToolHandoffContext';
 import { downloadBlob, formatBytes, stripExtension } from '../../utils/fileHelpers';
 import { pdfBytesToBlob } from '../../utils/pdfClient';
 import {
@@ -87,6 +87,10 @@ export const WordToPdfTool: React.FC = () => {
       setErr(e instanceof Error ? e.message : 'Could not read .docx file.');
     }
   };
+
+  useReceiveHandoffFile('word-to-pdf', (f) => {
+    void loadDocx([f]);
+  });
 
   // Render .docx into live docx-preview pages once refs are mounted
   useEffect(() => {

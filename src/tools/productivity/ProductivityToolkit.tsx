@@ -46,7 +46,7 @@ const TodoKanban: React.FC = () => {
           <div className="h-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
-          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="Add a new task..." className="flex-1 min-w-[200px] px-3 py-2" />
+          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="Add a new task..." className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] px-3 py-2" />
           <select value={priority} onChange={(e) => setPriority(e.target.value as TodoItem['priority'])} className="px-3 py-2">
             <option value="high">High Priority</option>
             <option value="med">Medium</option>

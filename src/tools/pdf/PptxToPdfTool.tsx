@@ -27,7 +27,7 @@ import {
 import { Dropzone } from '../../components/Dropzone';
 import { PrimaryButton } from '../../components/UiPrimitives';
 import { useToast } from '../../context/ToastContext';
-import { useToolHandoff } from '../../context/ToolHandoffContext';
+import { useReceiveHandoffFile, useToolHandoff } from '../../context/ToolHandoffContext';
 import { downloadBlob, formatBytes, stripExtension } from '../../utils/fileHelpers';
 import { pdfBytesToBlob } from '../../utils/pdfClient';
 import { yieldToUiFrame } from './pdfThumb';
@@ -361,6 +361,10 @@ export const PptxToPdfTool: React.FC = () => {
       setParsing(false);
     }
   };
+
+  useReceiveHandoffFile('pptx-to-pdf', (f) => {
+    void loadPptx([f]);
+  });
 
   const activeSlides = useMemo(
     () => (deck ? deck.slides.filter((s) => !excludedSlides.has(s.index)) : []),

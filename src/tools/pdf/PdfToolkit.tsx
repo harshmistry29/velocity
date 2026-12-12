@@ -431,8 +431,8 @@ const PdfProtectUnlock: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <button onClick={() => setMode('protect')} className={`rounded-xl px-3 py-2 font-semibold ${mode === 'protect' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'border border-[var(--border-strong)]'}`}>Protect (Encrypt)</button>
           <button onClick={() => setMode('unlock')} className={`rounded-xl px-3 py-2 font-semibold ${mode === 'unlock' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'border border-[var(--border-strong)]'}`}>Unlock (Decrypt)</button>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password..." className="flex-1 min-w-[200px] rounded-xl border border-[var(--border-app)] px-3 py-2" />
-          <PrimaryButton disabled={!file || !password} onClick={run}>{mode === 'protect' ? 'Encrypt PDF' : 'Unlock PDF'}</PrimaryButton>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password..." className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] rounded-xl border border-[var(--border-app)] px-3 py-2" />
+          <PrimaryButton disabled={!file || !password} onClick={run} className="w-full sm:w-auto">{mode === 'protect' ? 'Encrypt PDF' : 'Unlock PDF'}</PrimaryButton>
         </div>
         {err && <p className="mt-2 text-xs text-rose-400">{err}</p>}
       </Panel>

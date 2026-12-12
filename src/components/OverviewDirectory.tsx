@@ -24,6 +24,7 @@ import { formatBytes } from '../utils/fileHelpers';
 import { readLocal, writeLocal } from '../utils/storage';
 import { useToast } from '../context/ToastContext';
 import { useVelocityTheme } from '../context/ThemeContext';
+import { useToolHandoff } from '../context/ToolHandoffContext';
 import { ShowcaseArtwork } from './ShowcaseArtwork';
 
 interface ToolShowcaseCardProps {
@@ -57,9 +58,9 @@ const ToolShowcaseCard: React.FC<ToolShowcaseCardProps> = ({
           backgroundColor: `color-mix(in srgb, var(--cat-${tool.category}) var(--cat-banner-mix, 18%), var(--bg-muted))`,
           borderColor: 'var(--border-app)',
         }}
-        className="vel-hatch border-b px-4 pt-3 pb-4"
+        className="vel-hatch border-b px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-4"
       >
-        <div className="mb-3 flex items-center justify-between text-[10px] font-bold">
+        <div className="mb-2 sm:mb-3 flex items-center justify-between text-[10px] font-bold">
           <span style={{ color: 'var(--text-muted)' }}>{cat?.shortLabel}</span>
           <div className="flex items-center gap-1.5">
             {tool.comingSoon && (
@@ -73,20 +74,20 @@ const ToolShowcaseCard: React.FC<ToolShowcaseCardProps> = ({
                 type="button"
                 onClick={(e) => onToggleFavorite(e, tool.id)}
                 title={pinned ? 'Unpin' : 'Pin'}
-                className={`rounded p-0.5 transition ${pinned ? 'text-amber-500' : 'opacity-0 group-hover:opacity-100 text-[var(--text-muted)]'}`}
+                className={`rounded p-0.5 transition ${pinned ? 'text-amber-500' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--text-muted)]'}`}
               >
                 <Star className={`h-3.5 w-3.5 ${pinned ? 'fill-amber-400' : ''}`} />
               </button>
             )}
           </div>
         </div>
-        <div className="vel-art-stage flex h-20 items-center justify-center transition-transform duration-200 group-hover:scale-[1.03]">
+        <div className="vel-art-stage flex h-16 sm:h-20 items-center justify-center transition-transform duration-200 group-hover:scale-[1.03]">
           <ShowcaseArtwork toolId={tool.id} category={tool.category} />
         </div>
       </div>
 
       {/* Crisp Tool Info Bottom Half */}
-      <div className={`flex flex-1 flex-col justify-between p-4 gap-3 ${tool.comingSoon ? 'opacity-80' : ''}`}>
+      <div className={`flex flex-1 flex-col justify-between p-3 sm:p-4 gap-2 sm:gap-3 ${tool.comingSoon ? 'opacity-80' : ''}`}>
         <div>
           <div className="flex items-center gap-2">
             <span
@@ -138,12 +139,40 @@ const ESSENTIAL_IDS = [
 
 const FEATURED_SHOWCASE_IDS = ['image-editor', 'compress-pdf', 'organize-pdf', 'scoopy-screenshot', 'unit-calc'];
 
-function detectRoute(file: File): { label: string; ids: string[] } {
+function isPdfFile(file: File): boolean {
+  return file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+}
+
+function isImageFile(file: File): boolean {
+  return file.type.startsWith('image/') || /\.(png|jpe?g|webp|svg|gif)$/i.test(file.name);
+}
+
+function detectRoute(files: File[]): { label: string; ids: string[] } {
+  if (files.length > 1) {
+    if (files.every(isPdfFile)) {
+      return {
+        label: `${files.length} PDFs ready`,
+        ids: ['merge-pdf', 'compress-pdf', 'zip-unzip', 'bulk-renamer', 'duplicate-finder'],
+      };
+    }
+    if (files.every(isImageFile)) {
+      return {
+        label: `${files.length} images ready`,
+        ids: ['images-to-pdf', 'image-compressor', 'image-converter', 'photo-collage', 'zip-unzip'],
+      };
+    }
+    return {
+      label: `${files.length} files ready`,
+      ids: ['zip-unzip', 'bulk-renamer', 'duplicate-finder'],
+    };
+  }
+
+  const file = files[0];
   const n = file.name.toLowerCase();
-  if (n.endsWith('.pdf') || file.type === 'application/pdf') {
+  if (isPdfFile(file)) {
     return { label: 'PDF detected', ids: ['merge-pdf', 'compress-pdf', 'organize-pdf', 'split-pdf', 'pdf-to-word', 'pdf-to-images', 'pdf-protect'] };
   }
-  if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|svg|gif)$/.test(n)) {
+  if (isImageFile(file)) {
     return { label: 'Image detected', ids: ['image-editor', 'image-compressor', 'scoopy-screenshot', 'image-resizer', 'passport-photo', 'images-to-pdf'] };
   }
   if (n.endsWith('.docx')) return { label: 'Word document', ids: ['word-to-pdf', 'zip-unzip', 'file-type-detector'] };
@@ -164,10 +193,11 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
   onToggleFavorite,
 }) => {
   const { showToast } = useToast();
+  const { handoffFiles } = useToolHandoff();
   const theme = useVelocityTheme();
   const isDoodle = theme === 'doodle';
   const [heroTab, setHeroTab] = useState<'drop' | 'note' | 'qr' | 'tasks'>('drop');
-  const [droppedFile, setDroppedFile] = useState<File | null>(null);
+  const [droppedFiles, setDroppedFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -188,7 +218,8 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
     }
   }, [heroTab, qrInput]);
 
-  const route = useMemo(() => (droppedFile ? detectRoute(droppedFile) : null), [droppedFile]);
+  const route = useMemo(() => (droppedFiles.length > 0 ? detectRoute(droppedFiles) : null), [droppedFiles]);
+  const droppedTotalBytes = useMemo(() => droppedFiles.reduce((sum, f) => sum + f.size, 0), [droppedFiles]);
   const habits = useMemo(() => readLocal<{ dates?: Record<string, boolean> }[]>('vel_habits', []), []);
   const todayStr = new Date().toISOString().slice(0, 10);
   const habitsDone = habits.filter((h) => h.dates?.[todayStr]).length;
@@ -245,10 +276,10 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
   }, [selectedCategory]);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 pb-16 animate-enter">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 sm:gap-7 pb-12 sm:pb-16 animate-enter">
       {/* 1. Editorial Hero Card + Interactive Mini-Workbench */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1.12fr_1fr] items-stretch">
-        <div className="v-card relative overflow-hidden flex flex-col justify-between p-6">
+      <section className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[1.12fr_1fr] items-stretch">
+        <div className="v-card relative overflow-hidden flex flex-col justify-between p-4 sm:p-6">
           <div className="vel-hatch pointer-events-none absolute right-0 top-0 h-28 w-44 rounded-bl-3xl opacity-55" />
 
           <div className="relative">
@@ -262,7 +293,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                   {TOOLS_MANIFEST.length} Tools
                 </span>
                 <span style={{ color: 'var(--text-muted)' }} className="text-[11px] font-bold">
-                  Everything runs locally
+                  100% local
                 </span>
               </div>
               <span style={{ color: 'var(--text-muted)' }} className="font-mono text-[11px] font-semibold">
@@ -270,55 +301,58 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
               </span>
             </div>
 
-            <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-[2.35rem] leading-[1.06]">
+            <h1 className="mt-3 sm:mt-4 text-[1.7rem] sm:text-[2.35rem] font-black tracking-tight leading-[1.06]">
               {greeting}.<br />
               <span style={{ color: 'var(--accent)' }}>Pick a tool,</span> get it done.
             </h1>
 
-            <p style={{ color: 'var(--text-muted)' }} className="mt-2.5 max-w-lg text-[13.5px] leading-relaxed">
-              PDF studio, image editor, office converters, calculators &amp; local productivity. Press{' '}
-              <kbd
-                style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold"
-              >
-                Ctrl K
-              </kbd>{' '}
-              anytime to jump in milliseconds.
+            <p style={{ color: 'var(--text-muted)' }} className="mt-2 sm:mt-2.5 max-w-lg text-xs sm:text-[13.5px] leading-relaxed">
+              PDF studio, image editor, office converters, calculators &amp; local productivity.
+              <span className="hidden sm:inline">
+                {' '}Press{' '}
+                <kbd
+                  style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
+                  className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                >
+                  Ctrl K
+                </kbd>{' '}
+                anytime to jump in milliseconds.
+              </span>
             </p>
 
             {/* Clean 3-stat mini strip */}
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="mt-3.5 sm:mt-4 grid grid-cols-3 gap-1.5 sm:gap-2">
               <button
                 onClick={() => onOpenTool('todo-list')}
                 style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                className="flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition hover:border-[var(--accent)]"
+                className="flex items-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-3 py-2 text-left transition hover:border-[var(--accent)]"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-emerald-500" />
                 <div className="min-w-0">
                   <div className="text-xs font-black leading-tight">{pendingCount}</div>
-                  <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10px] font-semibold">Tasks left</div>
+                  <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10px] font-semibold">Tasks</div>
                 </div>
               </button>
               <button
                 onClick={() => onOpenTool('habit-tracker')}
                 style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                className="flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition hover:border-[var(--accent)]"
+                className="flex items-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-3 py-2 text-left transition hover:border-[var(--accent)]"
               >
-                <Flame className="h-4 w-4 shrink-0 text-orange-500" />
+                <Flame className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-orange-500" />
                 <div className="min-w-0">
                   <div className="text-xs font-black leading-tight">{habitsDone}/{habits.length}</div>
-                  <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10px] font-semibold">Habits today</div>
+                  <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10px] font-semibold">Habits</div>
                 </div>
               </button>
               <button
                 onClick={() => onOpenTool('attendance-calc')}
                 style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-                className="flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition hover:border-[var(--accent)]"
+                className="flex items-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-3 py-2 text-left transition hover:border-[var(--accent)]"
               >
-                <GraduationCap className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[var(--accent)]" />
                 <div className="min-w-0">
                   <div className="text-xs font-black leading-tight">75%+</div>
-                  <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10px] font-semibold">Attendance</div>
+                  <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10px] font-semibold">Attend</div>
                 </div>
               </button>
             </div>
@@ -372,8 +406,8 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
         </div>
 
         {/* Right: Interactive Mini-Workbench */}
-        <div className="v-card flex flex-col justify-between p-5">
-          <div style={{ borderColor: 'var(--border-app)' }} className="mb-3 flex flex-wrap items-center gap-1.5 border-b pb-3">
+        <div className="v-card flex flex-col justify-between p-4 sm:p-5">
+          <div style={{ borderColor: 'var(--border-app)' }} className="mb-3 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 border-b pb-3">
             {(
               [
                 ['drop', 'Smart Drop', Upload],
@@ -392,7 +426,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                       ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
                       : { backgroundColor: 'var(--bg-muted)', color: 'var(--text-main)' }
                   }
-                  className="v-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-bold"
+                  className="v-btn inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 text-[11px] font-bold"
                 >
                   <Icon className="h-3.5 w-3.5" />
                   {label}
@@ -403,13 +437,13 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
 
           {heroTab === 'drop' && (
             <div
-              onClick={() => !droppedFile && fileRef.current?.click()}
+              onClick={() => droppedFiles.length === 0 && fileRef.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
               onDragLeave={() => setDragging(false)}
               onDrop={(e) => {
                 e.preventDefault();
                 setDragging(false);
-                if (e.dataTransfer.files?.[0]) setDroppedFile(e.dataTransfer.files[0]);
+                if (e.dataTransfer.files?.length) setDroppedFiles(Array.from(e.dataTransfer.files));
               }}
               style={
                 isDoodle
@@ -431,13 +465,17 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
               <input
                 ref={fileRef}
                 type="file"
+                multiple
                 className="hidden"
                 onChange={(e) => {
-                  if (e.target.files?.[0]) setDroppedFile(e.target.files[0]);
+                  if (e.target.files?.length) {
+                    const picked = Array.from(e.target.files);
+                    setDroppedFiles((prev) => (prev.length > 0 ? [...prev, ...picked] : picked));
+                  }
                   e.target.value = '';
                 }}
               />
-              {!droppedFile ? (
+              {droppedFiles.length === 0 ? (
                 <>
                   <div
                     style={
@@ -458,16 +496,16 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                   >
                     <Upload className="h-5 w-5" />
                   </div>
-                  <div className="text-sm font-extrabold">Drop any file to auto-pick a tool</div>
+                  <div className="text-sm font-extrabold">Drop any file(s) to open directly in a tool</div>
                   <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-xs">
-                    PDF, JPG/PNG, DOCX, Excel, MP4, MP3, or ZIP
+                    PDF, JPG/PNG, DOCX, Excel, PPTX, MP4, MP3, or ZIP
                   </p>
                   {isDoodle && (
                     <span
                       style={{ backgroundColor: 'var(--text-main)', color: 'var(--bg-card)' }}
                       className="mt-3 rounded-lg px-3.5 py-1.5 text-[11px] font-extrabold"
                     >
-                      Choose file
+                      Choose file(s)
                     </span>
                   )}
                 </>
@@ -475,17 +513,34 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                 <div onClick={(e) => e.stopPropagation()} className="w-full space-y-3 text-left animate-enter">
                   <div className="flex items-center justify-between gap-2 border-b border-[var(--border-app)] pb-2">
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-extrabold">{droppedFile.name}</div>
-                      <div style={{ color: 'var(--text-muted)' }} className="text-[11px]">{formatBytes(droppedFile.size)} • {route?.label}</div>
+                      <div className="truncate text-xs font-extrabold">
+                        {droppedFiles.length === 1
+                          ? droppedFiles[0].name
+                          : `${droppedFiles[0].name} + ${droppedFiles.length - 1} more`}
+                      </div>
+                      <div style={{ color: 'var(--text-muted)' }} className="text-[11px]">
+                        {formatBytes(droppedTotalBytes)} • {route?.label} • Ready to use directly
+                      </div>
                     </div>
-                    <button onClick={() => setDroppedFile(null)} className="p-1"><X className="h-4 w-4" /></button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        style={{ backgroundColor: 'var(--bg-muted)' }}
+                        className="v-btn inline-flex items-center gap-1 px-2 py-1 text-[10.5px] font-bold"
+                        title="Add another file (great for Merge PDF or Images to PDF)"
+                      >
+                        <Plus className="h-3 w-3" /> Add
+                      </button>
+                      <button type="button" onClick={() => setDroppedFiles([])} className="p-1" title="Clear"><X className="h-4 w-4" /></button>
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {route?.ids.map((id) => {
                       const t = TOOL_BY_ID.get(id);
                       if (!t) return null;
                       return (
-                        <button key={id} onClick={() => onOpenTool(id)} style={CATEGORY_PASTEL[t.category].style} className="v-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold">
+                        <button key={id} onClick={() => handoffFiles(droppedFiles, id)} style={CATEGORY_PASTEL[t.category].style} className="v-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold">
                           {t.name} <ArrowRight className="h-3 w-3" />
                         </button>
                       );
@@ -512,15 +567,15 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
           )}
 
           {heroTab === 'qr' && (
-            <div className="flex flex-1 items-center gap-4 animate-enter">
+            <div className="flex flex-col sm:flex-row flex-1 sm:items-center gap-3 sm:gap-4 animate-enter">
               <div className="flex-1 space-y-2.5">
                 <input value={qrInput} onChange={(e) => setQrInput(e.target.value)} placeholder="URL or text..." className="w-full px-3 py-2 text-xs" />
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
                   {qrImg && <a href={qrImg} download="velocity-qr.png" className="v-btn-accent inline-flex items-center gap-1.5 px-3 py-1.5 text-xs">Save PNG</a>}
                   <button onClick={() => onOpenTool('qr-generator')} className="text-xs font-bold underline">Full Studio →</button>
                 </div>
               </div>
-              {qrImg && <img src={qrImg} alt="Instant QR" className="h-32 w-32 shrink-0 rounded-xl border border-[var(--border-app)] bg-white p-1.5" />}
+              {qrImg && <img src={qrImg} alt="Instant QR" className="h-28 w-28 sm:h-32 sm:w-32 self-center shrink-0 rounded-xl border border-[var(--border-app)] bg-white p-1.5" />}
             </div>
           )}
 
@@ -546,12 +601,12 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
         </div>
       </section>
 
-      {/* 2. Polished Quick Dock */}
+      {/* 2. Polished Quick Dock — Horizontal swipe strip on mobile */}
       {(favorites.length > 0 || recent.length > 0) && (
-        <section className="v-card flex flex-wrap items-center gap-2 px-4 py-3">
+        <section className="v-card vel-rail-hide-scroll flex items-center gap-2 overflow-x-auto flex-nowrap sm:flex-wrap px-3.5 py-2.5 sm:px-4 sm:py-3">
           <span
             style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)', borderColor: 'var(--border-app)' }}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider mr-1"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider mr-0.5 sm:mr-1"
           >
             <Clock className="h-3 w-3" /> Quick Dock
           </span>
@@ -577,7 +632,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                         : CATEGORY_PASTEL[t.category].style
                       : { backgroundColor: isDark ? 'var(--bg-page)' : 'var(--bg-muted)' }
                   }
-                  className="v-btn inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold"
+                  className="v-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 text-xs font-bold"
                 >
                   {isFav && (
                     <Star
@@ -592,37 +647,38 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
         </section>
       )}
 
-      {/* 3. Recently Used & Featured Visual Showcase Cards (Replacing the 3 Pack Cards!) */}
+      {/* 3. Recently Used & Featured Visual Showcase Cards (Snap carousel on mobile, 3-col on desktop) */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-black tracking-tight">
             <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
             {recent.length > 0 ? 'Recently Used & Featured' : 'Featured Studio Tools'}
           </h2>
-          <span style={{ color: 'var(--text-muted)' }} className="text-[11px] font-semibold">
+          <span style={{ color: 'var(--text-muted)' }} className="hidden sm:inline text-[11px] font-semibold">
             Pick up right where you left off
           </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="vel-rail-hide-scroll -mx-3 px-3 flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible">
           {showcaseCards.map(({ id, badge }) => {
             const tool = TOOL_BY_ID.get(id);
             if (!tool) return null;
             return (
-              <ToolShowcaseCard
-                key={tool.id}
-                tool={tool}
-                badge={badge}
-                onOpenTool={onOpenTool}
-              />
+              <div key={tool.id} className="w-[76vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none flex [&>*]:w-full">
+                <ToolShowcaseCard
+                  tool={tool}
+                  badge={badge}
+                  onOpenTool={onOpenTool}
+                />
+              </div>
             );
           })}
         </div>
       </section>
 
       {/* 4. Focused Tabbed Tool Explorer */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border-app)] pb-3">
+      <section className="space-y-3.5 sm:space-y-4">
+        <div className="vel-rail-hide-scroll flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto border-b border-[var(--border-app)] pb-2.5 sm:pb-3">
           <button
             onClick={() => onSelectCategory('essentials')}
             style={
@@ -630,7 +686,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                 ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
                 : { backgroundColor: 'var(--bg-card)' }
             }
-            className="v-btn px-3 py-1.5 text-xs font-extrabold"
+            className="v-btn shrink-0 px-3 py-1.5 text-xs font-extrabold"
           >
             Top Essentials ({ESSENTIAL_IDS.length})
           </button>
@@ -650,7 +706,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                       : { ...CATEGORY_PASTEL[cat.id].style, borderColor: 'var(--border-strong)' }
                     : { backgroundColor: 'var(--bg-card)' }
                 }
-                className="v-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold"
+                className="v-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold"
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{cat.shortLabel}</span>
@@ -666,7 +722,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                 ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--border-strong)' }
                 : { backgroundColor: 'var(--bg-muted)' }
             }
-            className="v-btn ml-auto px-3 py-1.5 text-xs font-bold"
+            className="v-btn shrink-0 sm:ml-auto px-3 py-1.5 text-xs font-bold"
           >
             View All ({TOOLS_MANIFEST.length})
           </button>
@@ -711,7 +767,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
               </div>
             );
           })() : (
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
               <span className="font-extrabold">{CATEGORY_BY_ID.get(selectedCategory)?.label}</span>
               <span style={{ color: 'var(--text-muted)' }}>{CATEGORY_BY_ID.get(selectedCategory)?.description}</span>
             </div>
@@ -768,7 +824,7 @@ export const HomeWorkbench: React.FC<HomeWorkbenchProps> = ({
                     type="button"
                     onClick={(e) => onToggleFavorite(e, tool.id)}
                     title={pinned ? 'Unpin' : 'Pin'}
-                    className={`shrink-0 rounded p-1 ${pinned ? 'text-amber-500' : 'opacity-0 group-hover:opacity-100 text-[var(--text-muted)]'}`}
+                    className={`shrink-0 rounded p-1 ${pinned ? 'text-amber-500' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--text-muted)]'}`}
                   >
                     <Star className={`h-3.5 w-3.5 ${pinned ? 'fill-amber-400' : ''}`} />
                   </button>

@@ -781,35 +781,35 @@ export const SplitPdfTool: React.FC = () => {
 
       {/* Main Split Workspace */}
       {file && (
-        <div className="v-card p-4 sm:p-5 space-y-4">
+        <div className="v-card p-3 sm:p-5 space-y-3.5 sm:space-y-4">
           {/* Top Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-app)] pb-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
-                <FileCheck2 className="h-3.5 w-3.5" />
-                {file.name}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-app)] pb-3 sm:pb-3.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                <FileCheck2 className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{file.name}</span>
               </span>
               <span
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="rounded-full border border-[var(--border-app)] px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                className="rounded-full border border-[var(--border-app)] px-2 sm:px-2.5 py-0.5 font-mono text-[10.5px] sm:text-[11px] font-bold"
               >
-                {pageCount} pages • {formatBytes(file.size)}
+                {pageCount}p • {formatBytes(file.size)}
               </span>
               <span
                 style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--accent)' }}
-                className="rounded-full border border-[var(--border-app)] px-2.5 py-0.5 font-mono text-[11px] font-black"
+                className="rounded-full border border-[var(--border-app)] px-2 sm:px-2.5 py-0.5 font-mono text-[10.5px] sm:text-[11px] font-black"
               >
-                Will output {plannedParts.length} {plannedParts.length === 1 ? 'PDF' : 'PDFs'}
+                {plannedParts.length} {plannedParts.length === 1 ? 'output' : 'outputs'}
               </span>
               {thumbsActive && thumbsDone < pageCount && (
                 <span style={{ color: 'var(--text-muted)' }} className="inline-flex items-center gap-1 font-mono text-[10.5px]">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  Previews {thumbsDone}/{pageCount}
+                  {thumbsDone}/{pageCount}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between sm:justify-end gap-2">
               <div className="flex items-center gap-0.5 rounded-lg border border-[var(--border-app)] p-0.5">
                 <button
                   type="button"
@@ -817,7 +817,8 @@ export const SplitPdfTool: React.FC = () => {
                   style={density === 'comfort' ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' } : {}}
                   className="rounded-md px-2 py-1 text-[10.5px] font-bold"
                 >
-                  Large
+                  <span className="sm:hidden">2×</span>
+                  <span className="hidden sm:inline">Large</span>
                 </button>
                 <button
                   type="button"
@@ -825,7 +826,8 @@ export const SplitPdfTool: React.FC = () => {
                   style={density === 'compact' ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' } : {}}
                   className="rounded-md px-2 py-1 text-[10.5px] font-bold"
                 >
-                  Compact
+                  <span className="sm:hidden">3×</span>
+                  <span className="hidden sm:inline">Compact</span>
                 </button>
               </div>
 
@@ -833,6 +835,7 @@ export const SplitPdfTool: React.FC = () => {
                 disabled={busy || plannedParts.length === 0}
                 onClick={() => void runSplit()}
                 icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scissors className="h-3.5 w-3.5" />}
+                className="flex-1 sm:flex-none"
               >
                 {busy
                   ? `Splitting (${progress.percent}%)...`
@@ -843,8 +846,8 @@ export const SplitPdfTool: React.FC = () => {
             </div>
           </div>
 
-          {/* 4 Visual Mode Tabs */}
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+          {/* 4 Visual Mode Tabs — Sleek 2x2 grid on phones */}
+          <div className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-4 text-xs">
             {(
               [
                 {
@@ -883,22 +886,22 @@ export const SplitPdfTool: React.FC = () => {
                     backgroundColor: active ? 'var(--bg-card)' : 'var(--bg-muted)',
                     borderColor: active ? 'var(--accent)' : 'var(--border-app)',
                   }}
-                  className={`v-card p-3 text-left transition-all ${
+                  className={`v-card p-2.5 sm:p-3 text-left transition-all ${
                     active ? 'ring-2 ring-[var(--accent)]' : 'hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-black">{tab.title}</span>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-[11.5px] sm:text-xs font-black leading-tight">{tab.title}</span>
                     {active && (
                       <span
                         style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                        className="rounded px-1.5 py-0.5 font-mono text-[9px] font-black uppercase"
+                        className="hidden sm:inline rounded px-1.5 py-0.5 font-mono text-[9px] font-black uppercase"
                       >
                         Active
                       </span>
                     )}
                   </div>
-                  <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-[10.5px] leading-snug">
+                  <p style={{ color: 'var(--text-muted)' }} className="hidden sm:block mt-1 text-[10.5px] leading-snug">
                     {tab.desc}
                   </p>
                 </button>
@@ -967,7 +970,7 @@ export const SplitPdfTool: React.FC = () => {
                     value={rangeText}
                     onChange={(e) => handleRangeInputChange(e.target.value)}
                     placeholder="e.g. 1-3, 5, 7-9"
-                    className="w-40 sm:w-52 px-2.5 py-1.5 font-mono text-xs"
+                    className="min-w-[120px] flex-1 sm:flex-none sm:w-52 px-2.5 py-1.5 font-mono text-xs"
                   />
                   <button
                     type="button"
@@ -1083,7 +1086,7 @@ export const SplitPdfTool: React.FC = () => {
                           borderLeftColor: col.border,
                           borderLeftWidth: '4px',
                         }}
-                        className="flex items-center gap-2 rounded-xl border p-2"
+                        className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 rounded-xl border p-2"
                       >
                         <input
                           type="text"
@@ -1094,7 +1097,7 @@ export const SplitPdfTool: React.FC = () => {
                             )
                           }
                           placeholder="Filename"
-                          className="w-28 px-2 py-1 font-mono text-[11px]"
+                          className="w-24 sm:w-28 min-w-0 px-2 py-1 font-mono text-[11px]"
                         />
                         <input
                           type="text"
@@ -1105,7 +1108,7 @@ export const SplitPdfTool: React.FC = () => {
                             )
                           }
                           placeholder="e.g. 1-3, 5"
-                          className="flex-1 min-w-0 px-2 py-1 font-mono text-[11px]"
+                          className="flex-1 min-w-[80px] px-2 py-1 font-mono text-[11px]"
                         />
                         <span style={{ color: 'var(--text-muted)' }} className="shrink-0 font-mono text-[10px]">
                           {parsed.length}p
@@ -1232,10 +1235,10 @@ export const SplitPdfTool: React.FC = () => {
 
           {/* Visual Thumbnail Page Grid with Cut Tracking */}
           <div
-            className={`grid gap-3.5 ${
+            className={`grid gap-2.5 sm:gap-3.5 ${
               density === 'compact'
-                ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6'
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+                ? 'grid-cols-3 md:grid-cols-4 lg:grid-cols-6'
+                : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
             }`}
           >
             {Array.from({ length: pageCount }, (_, i) => i + 1).map((pageNum) => {
@@ -1265,23 +1268,25 @@ export const SplitPdfTool: React.FC = () => {
                     borderColor: col ? col.border : 'var(--border-app)',
                     borderTopWidth: col ? '4px' : undefined,
                   }}
-                  className={`v-card relative flex flex-col justify-between gap-2 p-2.5 transition-all ${
+                  className={`v-card relative flex flex-col justify-between gap-1.5 sm:gap-2 p-2 sm:p-2.5 transition-all ${
                     mode === 'extract' ? 'cursor-pointer' : ''
                   } ${isSelected ? 'ring-2 ring-[var(--accent)]' : ''} ${
                     mode === 'extract' && !isSelected ? 'opacity-65 hover:opacity-100' : ''
                   }`}
                 >
-                  {/* Visual Split Divider Marker right on the edge after a cut */}
+                  {/* Visual Split Divider Marker: outer gutter on desktop, safe top-right ribbon on phones */}
                   {hasCut && (
-                    <div
-                      title={`PDF splits after Page ${pageNum}`}
-                      className="pointer-events-none absolute -right-2.5 top-2 bottom-2 z-20 flex flex-col items-center justify-center"
-                    >
-                      <div className="h-full w-1 rounded-full bg-amber-500 shadow" />
-                      <span className="absolute rounded-full bg-amber-500 px-1.5 py-0.5 font-mono text-[9px] font-black text-slate-950 shadow">
-                        ✂
-                      </span>
-                    </div>
+                    <>
+                      <div
+                        title={`PDF splits after Page ${pageNum}`}
+                        className="hidden sm:flex pointer-events-none absolute -right-2.5 top-2 bottom-2 z-20 flex-col items-center justify-center"
+                      >
+                        <div className="h-full w-1 rounded-full bg-amber-500 shadow" />
+                        <span className="absolute rounded-full bg-amber-500 px-1.5 py-0.5 font-mono text-[9px] font-black text-slate-950 shadow">
+                          ✂
+                        </span>
+                      </div>
+                    </>
                   )}
 
                   {/* Card Header */}
@@ -1299,11 +1304,16 @@ export const SplitPdfTool: React.FC = () => {
                           {isSelected && <Check className="h-3 w-3" />}
                         </span>
                       )}
-                      <span className="font-mono text-xs font-black">Page {pageNum}</span>
+                      <span className="font-mono text-[11px] sm:text-xs font-black whitespace-nowrap">
+                        <span className="sm:hidden">P.{pageNum}</span>
+                        <span className="hidden sm:inline">Page {pageNum}</span>
+                      </span>
                       {primaryPart && (
                         <span
                           style={{ backgroundColor: col?.bg, color: col?.text }}
-                          className="truncate rounded px-1.5 py-0.5 font-mono text-[9.5px] font-black"
+                          className={`truncate rounded px-1 sm:px-1.5 py-0.5 font-mono text-[9px] sm:text-[9.5px] font-black ${
+                            density === 'compact' ? 'hidden sm:inline' : ''
+                          }`}
                         >
                           {memberParts.length > 1
                             ? `${memberParts.length} parts`
@@ -1376,10 +1386,11 @@ export const SplitPdfTool: React.FC = () => {
                               ? { backgroundColor: '#f59e0b', color: '#111827', borderColor: '#d97706' }
                               : { backgroundColor: 'var(--bg-card)' }
                           }
-                          className="v-btn w-full inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-[11px] font-extrabold"
+                          className="v-btn w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1.5 text-[10.5px] sm:text-[11px] font-extrabold"
                         >
-                          <Scissors className="h-3 w-3" />
-                          {hasCut ? `Cut After P.${pageNum} ✓` : `Cut After P.${pageNum}`}
+                          <Scissors className="h-3 w-3 shrink-0" />
+                          <span className="sm:hidden">{hasCut ? `Cut P.${pageNum} ✓` : `Cut P.${pageNum}`}</span>
+                          <span className="hidden sm:inline">{hasCut ? `Cut After P.${pageNum} ✓` : `Cut After P.${pageNum}`}</span>
                         </button>
                       ) : (
                         <div
@@ -1398,17 +1409,46 @@ export const SplitPdfTool: React.FC = () => {
         </div>
       )}
 
+      {/* Mobile Sticky Split Action Bar */}
+      {file && (
+        <div
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-md)' }}
+          className="md:hidden sticky bottom-2.5 z-30 vel-safe-bottom flex items-center justify-between gap-3 rounded-2xl border p-2.5 backdrop-blur-md"
+        >
+          <div className="min-w-0 text-xs">
+            <div className="font-black">
+              {plannedParts.length} {plannedParts.length === 1 ? 'PDF output' : 'PDF outputs'}
+            </div>
+            <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10.5px]">
+              {mode === 'cuts'
+                ? `${cutAfter.length} cut point${cutAfter.length === 1 ? '' : 's'} placed`
+                : mode === 'extract'
+                  ? `${selectedPages.length} pages picked`
+                  : `${pageCount} pages ready`}
+            </div>
+          </div>
+          <PrimaryButton
+            disabled={busy || plannedParts.length === 0}
+            onClick={() => void runSplit()}
+            icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scissors className="h-3.5 w-3.5" />}
+            className="shrink-0 py-2.5"
+          >
+            {busy ? `${progress.percent}%` : plannedParts.length <= 1 ? 'Export PDF' : `Split (${plannedParts.length})`}
+          </PrimaryButton>
+        </div>
+      )}
+
       {/* High-Res Page Zoom & Cut Modal */}
       {file &&
         zoomPage !== null &&
         createPortal(
           <div
             onClick={() => setZoomPage(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2.5 sm:p-4 backdrop-blur-xs"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="v-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden shadow-2xl"
+              className="v-card flex max-h-[94dvh] sm:max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden shadow-2xl"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-app)] px-4 py-2.5">
                 <div className="flex items-center gap-2 text-sm font-black">

@@ -70,11 +70,11 @@ export const ResizeModal: React.FC<ResizeModalProps> = ({
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2.5 sm:p-4 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="v-card max-h-[90vh] w-full max-w-lg overflow-y-auto shadow-2xl"
+        className="v-card max-h-[92dvh] sm:max-h-[90vh] w-full max-w-lg overflow-y-auto shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-[var(--border-app)] px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-black">
@@ -120,7 +120,7 @@ export const ResizeModal: React.FC<ResizeModalProps> = ({
           {preset === 'custom' && (
             <div
               style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border-app)' }}
-              className="grid grid-cols-3 gap-2.5 rounded-xl border p-3"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl border p-3"
             >
               <label className="space-y-1">
                 <span className="font-bold">Width</span>
@@ -158,7 +158,7 @@ export const ResizeModal: React.FC<ResizeModalProps> = ({
           )}
 
           {preset !== 'original' && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-app)] p-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-[var(--border-app)] p-2.5">
               <span className="font-bold">Scaling Mode</span>
               <div className="flex gap-1.5">
                 <button
@@ -181,7 +181,7 @@ export const ResizeModal: React.FC<ResizeModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-app)] pt-3">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-end gap-2 border-t border-[var(--border-app)] pt-3">
             {selectedCount > 0 && (
               <button
                 type="button"

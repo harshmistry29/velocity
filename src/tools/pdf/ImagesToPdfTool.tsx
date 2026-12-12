@@ -582,8 +582,8 @@ export const ImagesToPdfTool: React.FC = () => {
 
   const gridCols =
     density === 'compact'
-      ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
-      : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
+      ? 'grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
+      : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
 
   const matteBgCss =
     matte === 'dark' ? '#17191e' : matte === 'cream' ? '#f9f6ee' : '#ffffff';
@@ -718,14 +718,14 @@ export const ImagesToPdfTool: React.FC = () => {
       {/* Main Studio Workspace */}
       {items.length > 0 && (
         <>
-          {/* Sticky Studio Command & Settings Bar */}
+          {/* Command & Settings Bar (Sticky on md+ desktop, natural scroll on phones) */}
           <div
             style={{ backgroundColor: 'var(--bg-card)' }}
-            className="sticky top-2 z-20 v-card p-3.5 sm:p-4 space-y-3 shadow-md"
+            className="md:sticky md:top-2 z-20 v-card p-3 sm:p-4 space-y-2.5 sm:space-y-3 shadow-md"
           >
             {/* Row 1: Counts, Add, Output Filename & Export CTA */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-muted)] px-2.5 py-1 text-xs font-black">
                   <ImageIcon className="h-3.5 w-3.5 text-[var(--accent)]" />
                   {activeCount} {activeCount === 1 ? 'page' : 'pages'} ({formatBytes(activeBytes)})
@@ -746,24 +746,25 @@ export const ImagesToPdfTool: React.FC = () => {
                   style={{ backgroundColor: 'var(--bg-muted)' }}
                   className="v-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold"
                 >
-                  <FilePlus2 className="h-3.5 w-3.5" /> + Add Photos
+                  <FilePlus2 className="h-3.5 w-3.5" /> + Add
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <input
                   type="text"
                   value={outputName}
                   onChange={(e) => setOutputName(e.target.value)}
-                  className="w-44 rounded-lg px-2.5 py-1.5 font-mono text-xs"
+                  className="min-w-[120px] flex-1 sm:flex-none sm:w-44 rounded-lg px-2.5 py-1.5 font-mono text-xs"
                   placeholder="output.pdf"
                 />
                 <PrimaryButton
                   disabled={activeCount === 0 || busy}
                   onClick={() => void exportPdf()}
                   icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+                  className="shrink-0"
                 >
-                  {busy ? `Building (${progress.percent}%)...` : `Create PDF (${activeCount}p)`}
+                  {busy ? `${progress.percent}%` : `Create PDF (${activeCount}p)`}
                 </PrimaryButton>
               </div>
             </div>
@@ -1015,7 +1016,7 @@ export const ImagesToPdfTool: React.FC = () => {
           </div>
 
           {/* Visual Draggable Image Grid */}
-          <div className={`grid gap-4 ${gridCols}`}>
+          <div className={`grid gap-2.5 sm:gap-4 ${gridCols}`}>
             {items.map((item, idx) => {
               const isSelected = selectedUids.has(item.uid);
               const isDragging = dragIdx === idx;
@@ -1064,7 +1065,7 @@ export const ImagesToPdfTool: React.FC = () => {
                     <p className="text-center text-[11px] font-semibold text-slate-500">
                       Won&apos;t appear in final PDF
                     </p>
-                    <div className="grid grid-cols-2 gap-1.5 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5 text-xs">
                       <button
                         type="button"
                         onClick={() => restoreItem(item.uid)}
@@ -1077,7 +1078,7 @@ export const ImagesToPdfTool: React.FC = () => {
                         onClick={() => removePermanently([item.uid])}
                         className="rounded-lg bg-rose-600 px-2 py-1.5 font-extrabold text-white hover:bg-rose-700"
                       >
-                        Remove Now
+                        Remove<span className="hidden sm:inline"> Now</span>
                       </button>
                     </div>
                   </div>
@@ -1314,6 +1315,27 @@ export const ImagesToPdfTool: React.FC = () => {
                 </div>
               );
             })}
+          </div>
+
+          {/* Mobile Sticky Create PDF Bottom Dock */}
+          <div
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-md)' }}
+            className="md:hidden sticky bottom-2.5 z-30 vel-safe-bottom flex items-center justify-between gap-3 rounded-2xl border p-2.5 backdrop-blur-md"
+          >
+            <div className="min-w-0 text-xs">
+              <div className="font-black">{activeCount} photo{activeCount === 1 ? '' : 's'} ready</div>
+              <div style={{ color: 'var(--text-muted)' }} className="truncate font-mono text-[10.5px]">
+                {outputName || 'output.pdf'}
+              </div>
+            </div>
+            <PrimaryButton
+              disabled={activeCount === 0 || busy}
+              onClick={() => void exportPdf()}
+              icon={busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+              className="shrink-0 py-2.5"
+            >
+              {busy ? `${progress.percent}%` : `Create PDF (${activeCount}p)`}
+            </PrimaryButton>
           </div>
         </>
       )}

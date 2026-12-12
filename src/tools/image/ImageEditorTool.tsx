@@ -801,6 +801,7 @@ export const ImageEditorTool: React.FC = () => {
                 disabled={exporting}
                 onClick={() => void handleDownload()}
                 icon={exporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                className="w-full sm:w-auto"
               >
                 Export Image
               </PrimaryButton>
@@ -808,12 +809,12 @@ export const ImageEditorTool: React.FC = () => {
           </div>
 
           {/* Main Workspace: Interactive Canvas + Multi-Tab Studio Panel */}
-          <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+          <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-[1fr_340px]">
             {/* Left Canvas Stage */}
-            <div className="v-card flex flex-col justify-between p-3 sm:p-4 space-y-2.5">
+            <div className="v-card flex flex-col justify-between p-2.5 sm:p-4 space-y-2.5">
               <div
                 style={{ backgroundColor: 'var(--bg-muted)' }}
-                className="relative flex min-h-[420px] items-center justify-center rounded-xl border border-[var(--border-app)] p-3 overflow-hidden"
+                className="relative flex min-h-[260px] sm:min-h-[420px] items-center justify-center rounded-xl border border-[var(--border-app)] p-2 sm:p-3 overflow-hidden"
               >
                 {editedPreviewUrl && (
                   <div
@@ -827,7 +828,7 @@ export const ImageEditorTool: React.FC = () => {
                       src={holdOriginal ? origPreviewUrl : editedPreviewUrl}
                       alt="Edited photo preview"
                       draggable={false}
-                      className="block max-h-[600px] w-auto max-w-full pointer-events-none"
+                      className="block max-h-[48dvh] sm:max-h-[600px] w-auto max-w-full pointer-events-none"
                     />
 
                     {/* Split Before / After Original Overlay */}
@@ -942,7 +943,7 @@ export const ImageEditorTool: React.FC = () => {
                           height: `${(draftCrop.bottom - draftCrop.top) * 100}%`,
                           boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.56)',
                         }}
-                        className="absolute cursor-move border-2 border-amber-400 z-20"
+                        className="absolute cursor-move border-2 border-amber-400 z-20 touch-none"
                       >
                         <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-35">
                           {Array.from({ length: 9 }).map((_, idx) => (
@@ -951,14 +952,14 @@ export const ImageEditorTool: React.FC = () => {
                         </div>
                         {(
                           [
-                            ['nw', '-top-1.5 -left-1.5 cursor-nwse-resize'],
-                            ['ne', '-top-1.5 -right-1.5 cursor-nesw-resize'],
-                            ['sw', '-bottom-1.5 -left-1.5 cursor-nesw-resize'],
-                            ['se', '-bottom-1.5 -right-1.5 cursor-nwse-resize'],
-                            ['n', '-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                            ['s', '-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
-                            ['w', 'top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize'],
-                            ['e', 'top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize'],
+                            ['nw', '-top-2.5 -left-2.5 sm:-top-1.5 sm:-left-1.5 cursor-nwse-resize'],
+                            ['ne', '-top-2.5 -right-2.5 sm:-top-1.5 sm:-right-1.5 cursor-nesw-resize'],
+                            ['sw', '-bottom-2.5 -left-2.5 sm:-bottom-1.5 sm:-left-1.5 cursor-nesw-resize'],
+                            ['se', '-bottom-2.5 -right-2.5 sm:-bottom-1.5 sm:-right-1.5 cursor-nwse-resize'],
+                            ['n', '-top-2.5 sm:-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                            ['s', '-bottom-2.5 sm:-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                            ['w', 'top-1/2 -left-2.5 sm:-left-1.5 -translate-y-1/2 cursor-ew-resize'],
+                            ['e', 'top-1/2 -right-2.5 sm:-right-1.5 -translate-y-1/2 cursor-ew-resize'],
                           ] as [CropDragMode, string][]
                         ).map(([mode, cls]) => (
                           <div
@@ -974,7 +975,7 @@ export const ImageEditorTool: React.FC = () => {
                                 startCrop: { ...draftCrop },
                               };
                             }}
-                            className={`absolute h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow ${cls}`}
+                            className={`absolute h-5 w-5 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-slate-900 bg-amber-400 shadow touch-none ${cls}`}
                           />
                         ))}
                       </div>
@@ -1036,7 +1037,7 @@ export const ImageEditorTool: React.FC = () => {
               </div>
 
               {/* Tab Content Body */}
-              <div className="max-h-[610px] overflow-y-auto p-3.5 space-y-4 text-xs">
+              <div className="lg:max-h-[610px] lg:overflow-y-auto p-3.5 space-y-4 text-xs">
                 {/* TAB 1: TRANSFORM, CROP, ROTATE, RESIZE */}
                 {activeTab === 'transform' && (
                   <div className="space-y-4">

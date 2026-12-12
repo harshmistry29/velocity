@@ -277,6 +277,38 @@
     <script>
       const CHANGELOG_ENTRIES = [
         {
+          version: 'v1.13.0',
+          date: '2026-12-12',
+          category: 'Mobile UX & Smart Drop',
+          tagType: 'ui',
+          tagLabel: 'Mobile Responsive + 35 Handoffs',
+          title: 'Mobile-First Responsive Overhaul & Direct Multi-File Smart Drop Handoff',
+          problem:
+            'On mobile viewports, TopNavbar hid Themes & Browse, Organize/Images-to-PDF sticky bars covered too much screen height, touch dragging failed in Organize/Merge, and Smart Drop discarded the uploaded file instead of passing it straight to the chosen tool.',
+          solution:
+            'Exposed mobile Search/Theme/Browse in TopNavbar, converted multi-row toolbars to desktop-only sticky with thumb-zone mobile bottom docks, added Tap-to-Move reordering & 2x/3x mobile page grids in Organize/Split PDF, enlarged touch crop handles, and wired Smart Drop to hand off single or multiple files directly across 35 tools.',
+          highlights: [
+            'Smart Drop now passes dropped file(s) directly into 35 tools (Merge, Compress, Organize, Split, Word/Excel/PPTX/MD to PDF, Image tools, ZIP/Files, Text tools) with a StrictMode-safe claimHandoff guard.',
+            'Mobile TopNavbar drawer exposes Search, Paper/Midnight/Doodle switcher, and Categories; Home Quick Dock, Tabs & Featured cards swipe horizontally on phones.',
+            'Organize PDF adds Tap-to-Move touch reordering, collapsible More drawer, 2x/3x mobile grids, sticky bottom action dock, and bigger touch crop handles across Organize, Image Editor & Image-PDF tools.',
+          ],
+          files: [
+            'src/components/OverviewDirectory.tsx',
+            'src/context/ToolHandoffContext.tsx',
+            'src/components/TopNavbar.tsx',
+            'src/App.tsx',
+            'src/index.css',
+            'src/tools/pdf/OrganizePdfTool.tsx',
+            'src/tools/pdf/MergePdfTool.tsx',
+            'src/tools/pdf/SplitPdfTool.tsx',
+            'src/tools/pdf/CompressPdfTool.tsx',
+            'src/tools/pdf/ImagesToPdfTool.tsx',
+            'src/tools/pdf/PdfToImagesTool.tsx',
+            'src/tools/image/ImageEditorTool.tsx',
+            'src/tools/image/ImageToolkit.tsx',
+          ],
+        },
+        {
           version: 'v1.12.0',
           date: '2026-12-12',
           category: 'Architecture & UI',

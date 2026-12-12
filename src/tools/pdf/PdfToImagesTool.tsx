@@ -631,10 +631,10 @@ export const PdfToImagesTool: React.FC = () => {
 
       {file && items.length > 0 && (
         <>
-          {/* Sticky Toolbar */}
+          {/* Toolbar (Sticky on md+ desktop only) */}
           <div
             style={{ backgroundColor: 'var(--bg-card)' }}
-            className="sticky top-2 z-20 v-card p-3.5 sm:p-4 space-y-3 shadow-md"
+            className="md:sticky md:top-2 z-20 v-card p-3 sm:p-4 space-y-2.5 sm:space-y-3 shadow-md"
           >
             {/* Header + Action Buttons */}
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -748,7 +748,7 @@ export const PdfToImagesTool: React.FC = () => {
                 </label>
               )}
 
-              <div className="flex items-center gap-1 font-bold ml-auto">
+              <div className="flex flex-wrap items-center gap-1 font-bold sm:ml-auto">
                 <Tag className="h-3.5 w-3.5 text-[var(--accent)]" />
                 <span>Name:</span>
                 {['page', 'slide', 'figure'].map((pre) => (
@@ -876,7 +876,7 @@ export const PdfToImagesTool: React.FC = () => {
           </div>
 
           {/* Visual Page Grid */}
-          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {items.map((item, idx) => {
               const isSelected = selectedUids.has(item.uid);
               const thumbUrl = thumbs[item.pageNum];
@@ -903,7 +903,7 @@ export const PdfToImagesTool: React.FC = () => {
                         <span className="font-mono text-xs text-slate-400">Page {item.pageNum}</span>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5 text-xs">
                       <button
                         type="button"
                         onClick={() => restorePage(item.uid)}
@@ -916,7 +916,7 @@ export const PdfToImagesTool: React.FC = () => {
                         onClick={() => removePermanently([item.uid])}
                         className="rounded-lg bg-rose-600 px-2 py-1.5 font-extrabold text-white hover:bg-rose-700"
                       >
-                        Remove Now
+                        Remove<span className="hidden sm:inline"> Now</span>
                       </button>
                     </div>
                   </div>
@@ -1108,16 +1108,38 @@ export const PdfToImagesTool: React.FC = () => {
         />
       )}
 
+      {/* Mobile Sticky Export Bottom Dock */}
+      {file && items.length > 0 && (
+        <div
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-md)' }}
+          className="md:hidden sticky bottom-2.5 z-30 vel-safe-bottom flex items-center justify-between gap-3 rounded-2xl border p-2.5 backdrop-blur-md"
+        >
+          <div className="min-w-0 text-xs">
+            <div className="font-black">{targetPagesForExport.length} pages → {fmt.toUpperCase()}</div>
+            <div style={{ color: 'var(--text-muted)' }} className="truncate text-[10.5px]">
+              Scale {scale}x • Tap page to zoom
+            </div>
+          </div>
+          <PrimaryButton
+            disabled={renderProgress.active || targetPagesForExport.length === 0}
+            onClick={() => void renderImages(true)}
+            className="shrink-0 py-2.5"
+          >
+            Export ({targetPagesForExport.length})
+          </PrimaryButton>
+        </div>
+      )}
+
       {/* High-Res Zoom Inspector Lightbox */}
       {zoomItem &&
         createPortal(
           <div
             onClick={() => setZoomUid(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2.5 sm:p-4 backdrop-blur-xs"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="v-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden shadow-2xl"
+              className="v-card flex max-h-[94dvh] sm:max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-[var(--border-app)] px-4 py-2.5">
                 <div className="flex items-center gap-2 text-sm font-black">
